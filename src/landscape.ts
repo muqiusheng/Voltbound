@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { Batch, stone, white } from './geometry.ts'
-import { texture } from './textures.ts'
-import { bay, buildings, bridges, courtFences, gymAnnex, sports, deckHeight, halfRiver, pools, river, riverX, roads, route, type Bridge } from './layout.ts'
+import { metres, texture } from './textures.ts'
+import { collegeLink } from './footprints.ts'
+import { bay, buildings, bridges, courtFences, gymAnnex, sports, deckHeight, halfRiver, pools, river, riverX, roads, route, upperWalk, bridgePiers, bridgeStairs, flight, type Bridge } from './layout.ts'
 
 const asphalt='#505761', paving='#cecfc7', iron='#27393e', blue='#659ab6'
 const sides=[-1,1]
@@ -121,13 +122,41 @@ function courtSurface(tennis:boolean) {
   return field
 }
 
-function sportsGrounds(g:Batch,p:Batch,rings:Batch) {
-  const large=track(), small=large.clone()
+function smallPitch() {
+  const canvas=document.createElement('canvas')
+  canvas.width=1024
+  canvas.height=704
+  const c=canvas.getContext('2d')!
+  c.translate(512,352)
+  c.scale(16,16)
+  function oval(r:number) {
+    c.beginPath()
+    c.arc(10,0,r,-Math.PI/2,Math.PI/2)
+    c.arc(-10,0,r,Math.PI/2,1.5*Math.PI)
+    c.closePath()
+  }
+  oval(22)
+  c.fillStyle='#9A4E40'
+  c.fill()
+  oval(17.6)
+  c.fillStyle='#4D7A44'
+  c.fill()
+  c.strokeStyle=white
+  c.lineWidth=.11
+  for(let i=0;i<=4;i++) { oval(17.6+i*1.08); c.stroke() }
+  c.strokeRect(-21,-12.5,42,25)
+  c.strokeRect(0,-12.5,.01,25)
+  c.beginPath()
+  c.arc(0,0,4,0,tau)
+  c.stroke()
+  for(const s of sides) c.strokeRect(s*21,-6,-s*6,12)
+  const small=surface(canvas,-248,-104,64,44)
   small.name='气膜北侧小足球场'
-  small.position.set(-248,.035,-87)
-  small.rotation.z=Math.PI/2
-  small.scale.set(50/90.5,68/178.2,1)
-  g.group.add(large,small,courtSurface(false),courtSurface(true))
+  return small
+}
+
+function sportsGrounds(g:Batch,p:Batch,rings:Batch) {
+  g.group.add(track(),smallPitch(),courtSurface(false),courtSurface(true))
   const nets=new Batch(), black='#202b2c'
   for(const {x1,z1,x2,z2} of courtFences) {
     for(const y of [.12,2.76]) p.line(x1,z1,x2,z2,y,.075,.08,black)
@@ -202,54 +231,85 @@ function archRibs(group:T.Group,b:Bridge,count:number) {
   }
 }
 
-const steel='#b7bec0', red='#B33A32', concrete='#8E9296', gold='#F2C56D'
+const steel='#b7bec0', red='#B33A32', concrete='#9A9D9E', gold='#FFD67A'
 
 function overpass(p:Batch,lights:Batch,b:Bridge) {
   const {west,east,z,width}=b, mid=(west+east)/2,len=east-west
-  const floor=deckHeight(b,mid), top=4.8
-  p.box(mid,floor-.16,z,len,.32,width,'#4B5742')
-  p.box(mid,top-.09,z,len,.18,4.2,'#454a50')
-  for(const s of sides) {
-    const edge=z+s*width/2, upper=z+s*2
-    p.box(mid,floor-.09,edge,len,.25,.12,red)
-    for(let i=1;i<=6;i++) p.box(mid,floor+i*.175,edge,len,.043,.05,steel)
-    // Flanges and web of each exposed girder.
-    for(const y of [top-.23,top-.91]) p.box(mid,y,upper,len,.11,.45,red)
-    p.box(mid,top-.57,upper,len,.6,.16,red)
-    lights.box(mid,top-.97,upper+s*.17,len,.065,.1,gold)
-    for(const y of [.3,.7,1.12]) p.box(mid,top+y,upper,s>0?len-8:len,.07,.07,steel)
-    for(let i=0;i<=30;i++) {
-      const x=west+len*i/30
-      p.box(x,floor+.55,edge,.075,1.1,.08,steel)
-      if(s<0 || (i>=2 && i<=28)) p.box(x,top+.56,upper,.08,1.12,.08,steel)
-      if(i%2===0) p.box(x,top-.48,z,.17,.51,4,red)
+  const floor=deckHeight(b,mid), {y:top,z:axis,width:span,arm,ramp}=upperWalk
+  const half=span/2, left=arm-half, right=upperWalk.east+half
+  const north=axis-half, south=axis+half
+  function railing(x:number,start:number,end:number,finish:number,y=top,rise=0,lit=true) {
+    const dx=end-x,dz=finish-start,run=Math.hypot(dx,dz),count=Math.ceil(run/1.85)
+    const yaw=Math.atan2(-dz,dx),tilt=Math.atan2(rise,run),length=Math.hypot(run,rise)
+    for(let i=0;i<=count;i++) {
+      const t=i/count
+      p.box(x+t*dx,y+t*rise+.56,start+t*dz,.076,1.12,.076,steel)
     }
-    for(const x of [45,60,76,91,102]) {
-      p.disk(x,1.92,edge,.84,3.84,.84,concrete)
-      p.disk(x,3.72,edge,1.12,.26,1.12,concrete)
+    for(let i=1;i<=6;i++) p.box(x+dx/2,y+rise/2+i*.15,start+dz/2,length,.035,.035,steel,yaw,tilt)
+    ;(lit?lights:p).box(x+dx/2,y+rise/2+1.1,start+dz/2,length,.082,.082,lit?gold:steel,yaw,tilt)
+  }
+  p.box(mid,floor-.24,z,len,.48,width,'#4B5742')
+  for(let x=west+3;x<east;x+=3) p.box(x,floor+.002,z,.022,.006,width-.2,'#333d32')
+  for(const side of sides) {
+    const edge=z+side*width/2
+    p.box(mid,floor-.076,edge,len,.24,.17,red)
+    railing(west,edge,east,edge,floor,0,false)
+    const tilt=-side*Math.atan2(floor,ramp)
+    p.box(mid+side*(len+ramp)/2,floor/2-.06,z,Math.hypot(ramp,floor),.12,width,'#4B5742',0,tilt)
+  }
+  function girder(x:number,start:number,end:number,finish:number) {
+    const length=Math.hypot(end-x,finish-start),yaw=Math.atan2(start-finish,end-x)
+    const cx=(x+end)/2,cz=(start+finish)/2
+    p.box(cx,top-.07,cz,length,.14,span,'#66504a',yaw)
+    for(const side of sides) {
+      const a=cx+side*(half-.13)*Math.sin(yaw),v=cz+side*(half-.13)*Math.cos(yaw)
+      p.box(a,top-.33,v,length,.41,.14,red,yaw)
+      for(const y of [top-.15,top-.53]) p.box(a,y,v,length,.075,.36,red,yaw)
+      lights.box(a,top+.016,v,length,.036,.065,gold,yaw)
+    }
+    const count=Math.ceil(length/1.45)
+    for(let i=0;i<count;i++) {
+      const t=(i+.5)/count
+      p.box(x+(end-x)*t,top-.31,start+(finish-start)*t,.13,.34,span-.3,'#792821',yaw)
     }
   }
-  // The two adjacent flights reverse at a common half-height landing.
-  for(const x of [west+2,east-2]) {
-    p.box(x,top-.09,z+2.95,3.6,.18,1.7,'#555b61')
-    p.box(x,top/2-.1,z+8.8,3.6,.2,1.6,red)
+  girder(left,axis,right,axis)
+  girder(arm,249,arm,north)
+  girder(upperWalk.east,bridgeStairs[1].z,upperWalk.east,north)
+  p.box(32.8,top-.12,250.7,1.8,.24,2.1,red)
+  railing(left,251.75,left,south)
+  railing(arm+half,249,arm+half,north)
+  railing(arm+half,north,right-span,north)
+  railing(right,bridgeStairs[1].z,right,south)
+  railing(right-span,bridgeStairs[1].z,right-span,north)
+  railing(left,south,upperWalk.west-flight.width/2,south)
+  railing(upperWalk.west+flight.width/2,south,right,south)
+  for(const {x,z:station} of bridgePiers) {
+    const along=station===axis
+    p.disk(x,1.84,station,1.05,3.68,1.05,concrete)
+    p.box(x,3.86,station,along?1.3:4.38,.45,along?4.38:1.3,concrete)
+  }
+  const {run,landing,steps,width:stairWidth}=flight, rise=top/2
+  for(const {x,z:start,dir} of bridgeStairs) {
+    const centre=start+dir*(run+landing/2)
+    p.box(x,rise-.13,centre,stairWidth,.26,landing,red)
+    p.disk(x,(rise-.26)/2,centre,.78,rise-.26,.78,concrete)
     for(const side of sides) {
-      p.box(x+side*1.65,1.1,z+9.35,.15,2.2,.15,red)
-      p.box(x+side*1.65,2.3,z+3.55,.15,4.6,.15,red)
-      const cx=x+side*.9
-      const y=side<0?1.2:3.6
-      for(let i=0;i<14;i++)
-        p.box(cx,y-side*((i+1)/14-.5)*2.4-.055,z+3.95+i*.3,1.68,.11,.31,steel)
-      for(const t of sides) {
-        const rail=cx+t*.82,angle=side*Math.atan2(2.4,4.2)
-        p.box(rail,y-.12,z+5.9,.12,.22,Math.hypot(4.2,2.4),red,0,0,angle)
-        lights.box(rail,y+1,z+5.9,.075,.08,Math.hypot(4.2,2.4),gold,0,0,angle)
-        for(let i=0;i<=4;i++)
-          p.box(rail,y+.5-side*(i-2)*.6,z+3.8+i*1.05,.06,1.04,.06,steel)
+      const edge=x+side*stairWidth/2
+      railing(edge,start+dir*run,edge,start+dir*(run+landing),rise)
+    }
+    for(let part=0;part<2;part++) {
+      const high=top-part*rise,from=start+dir*part*(run+landing)
+      for(let i=0;i<steps;i++) {
+        const t=(i+.5)/steps
+        p.box(x,high-rise*t-.045,from+dir*run*t,stairWidth,.09,run/steps+.01,steel)
+      }
+      for(const side of sides) {
+        const edge=x+side*stairWidth/2
+        p.box(edge,high-rise/2-.13,from+dir*run/2,.17,.34,Math.hypot(run,rise),red,0,0,dir*Math.atan2(rise,run))
+        railing(edge,from,edge,from+dir*run,high,-rise)
       }
     }
-    p.box(x,3.4,z+9.55,3.6,.08,.08,steel)
-    for(const t of sides) p.box(x+t*1.72,2.9,z+9.55,.07,1,.07,steel)
   }
 }
 
@@ -275,20 +335,23 @@ function groundRect(vertices:number[],x:number,y:number,z:number,w:number,d:numb
 
 function waterways(ground:Batch, props:Batch, lights:Batch) {
   const normalMap=texture('waterNormal')
-  normalMap?.repeat.set(1,1) // Water UVs already include the nine-metre tile size.
+  normalMap?.repeat.set(1,1) // groundMesh already scales the world coordinates.
   const water=new T.MeshStandardMaterial({
-    color:'#2b6f7e',normalMap,normalScale:new T.Vector2(.35,.35),
-    roughness:.14,metalness:.25,envMapIntensity:1.25
+    color:'#2e7282',normalMap,normalScale:new T.Vector2(.08,.08),
+    roughness:.24,metalness:.14,envMapIntensity:.8
   })
   // Stop all longitudinal strips at the bay mouths. Fill the crossing once,
   // at exactly the river level, without overlapping planes or interior curbs.
   const {west,east,halfDepth}=bay
-  const reaches=[
-    [...river.filter(([,z])=>z<-halfDepth),[riverX(-halfDepth),-halfDepth]],
-    [[riverX(halfDepth),halfDepth],...river.filter(([,z])=>z>halfDepth)]
-  ]
+  function reach(from:number,to:number) {
+    return [[riverX(from),from],...river.filter(([,z])=>z>from && z<to),[riverX(to),to]]
+  }
   function ribbon(offsets:number[],width:number,y:number,material:T.Material) {
     const vertices:number[]=[]
+    const end=material===water?halfDepth:halfDepth+.8
+    // Omit the hidden strips under the two perimeter decks, even at far LOD.
+    const reaches=[reach(river[0][1],-361.5),reach(-342.5,-end),
+      reach(end,342.5),reach(361.5,river[river.length-1][1])]
     function quad(a:number,b:number,x:number,z:number,l:number,r:number) {
       vertices.push(a+l,y,b,x+l,y,z,a+r,y,b, a+r,y,b,x+l,y,z,x+r,y,z)
     }
@@ -296,12 +359,19 @@ function waterways(ground:Batch, props:Batch, lights:Batch) {
       const [a,b]=path[i-1], [x,z]=path[i]
       for(const o of offsets) quad(a,b,x,z,o-width/2,o+width/2)
     }
-    if(material===water) quad(0,-halfDepth,0,halfDepth,west,east)
-    ground.group.add(groundMesh(vertices,material,9))
+    if(material===water) {
+      // Split both bay edges at the exact channel vertices (no T-junctions).
+      const edge=(z:number)=>[west,riverX(z)-halfRiver,riverX(z)+halfRiver,east]
+      const n=edge(-halfDepth),s=edge(halfDepth)
+      for(let i=0;i<3;i++) vertices.push(
+        n[i],y,-halfDepth,s[i],y,halfDepth,n[i+1],y,-halfDepth,
+        n[i+1],y,-halfDepth,s[i],y,halfDepth,s[i+1],y,halfDepth)
+    }
+    ground.group.add(groundMesh(vertices,material,metres.waterNormal))
   }
   ribbon([0],2*halfRiver,.046,water)
   ribbon(sides.map(s=>s*(halfRiver+2.35)),3.5,.047,new T.MeshLambertMaterial({color:blue}))
-  ribbon(sides.map(s=>s*(halfRiver+.3)),.65,.052,new T.MeshLambertMaterial({color:stone}))
+  ribbon(sides.map(s=>s*(halfRiver+.3)),.6,.052,new T.MeshLambertMaterial({color:stone}))
   for(const s of sides) {
     const edge=s<0?west:east
     ground.box(edge+s*.4,.06,0,.8,.12,2*halfDepth+1.6,stone)
@@ -312,7 +382,8 @@ function waterways(ground:Batch, props:Batch, lights:Batch) {
     const bank=(z:number)=>riverX(z)+s*(halfRiver+.32)
     let start=true
     for(let z=-326;z<325;z+=3) {
-      if(Math.abs(z+1.5)<halfDepth+1.5 || bridges.some(b=>Math.abs(b.z-z-1.5)<b.width/2+1.5)) { start=true; continue }
+      if(Math.abs(z+1.5)<halfDepth+1.5 || (z<=270 && z+3>=252) ||
+         bridges.some(b=>Math.abs(b.z-z-1.5)<b.width/2+1.5)) { start=true; continue }
       const x=bank(z), next=bank(z+3)
       if(start) props.box(x,.54,z,.16,1.05,.16,iron)
       start=false
@@ -325,6 +396,18 @@ function waterways(ground:Batch, props:Batch, lights:Batch) {
         props.box(x+(next-x)*u,.88,z+3*u,Math.hypot(span/2,.24),.075,.075,iron,yaw,t*Math.atan2(.24,span/2))
       }
     }
+  }
+  for(const z of [-352,352]) {
+    const x=riverX(z)
+    ground.box(x,.08,z,44,.16,19,asphalt)
+    for(const s of sides) {
+      const edge=z+s*9.35
+      ground.box(x,.165,z+s*8.5,44,.01,2,paving)
+      ground.box(x,.17,z+s*7.12,44,.012,.14,white)
+      for(const y of [.52,1.18]) props.box(x,y,edge,44,.13,.17,white)
+      for(let i=-6;i<=6;i++) props.box(x+i*3.64,.72,edge,.22,1.12,.24,'#c4c8c9')
+    }
+    for(let i=-2;i<=2;i++) ground.box(x+i*8,.17,z,3.6,.012,.13,'#f4e6b3')
   }
   for(const {x,z,w,d} of pools) {
     for(let i=0;i<10;i++) {
@@ -436,28 +519,28 @@ function cycleParking(p:Batch,rings:Batch) {
     p.box(x,.83,z-.58,.32,.21,.29,'#404749')
   }
   for(const [x,z,count] of [[-156,252,12],[-51,252,12],[-84,128,14],
-    [12,251.7,14],[343,312,11],[-234,310,11]])
+    [12,252.5,14],[343,312,11],[-234,310,11]])
     for(let i=0;i<count;i++) bike(x+i*.86,z,'#E8B923')
-  for(let i=0;i<38;i++) bike(4.5+i,256,['#42494e','#cbcec6','#748998'][i%3])
+  // Keep the southwest fire stairs clear under the high end of the canopy.
+  for(let i=0;i<19;i++) bike(11+i,254.4,['#42494e','#cbcec6','#748998'][i%3])
   // A shallow segmented barrel roof on one line of cantilever brackets.
-  for(let i=0;i<=10;i++) {
-    const x=4+i*3.8
-    p.box(x,1.36,254.5,.16,2.72,.16,iron)
-    p.box(x,2.42,255.28,.12,.12,1.86,iron,0,0,-.52)
-    p.box(x,2.87,256,.13,.12,3.32,iron)
+  for(const x of [10.8,15.4,20,24.6,29.2]) {
+    p.box(x,1.61,252,.16,3.22,.16,iron)
+    p.box(x,2.92,252.78,.12,.12,1.86,iron,0,0,-.52)
+    p.box(x,3.37,253.5,.13,.12,3.32,iron)
   }
   for(let i=-3;i<=3;i++) {
     const a=i*.1
-    p.box(23,3.04+5.5*(Math.cos(a)-1),256+5.5*Math.sin(a),38.5,.105,.565,'#f2f3f1',0,0,a)
+    p.box(16,3.54+5.5*(Math.cos(a)-1),253.5+5.5*Math.sin(a),28,.105,.565,'#f2f3f1',0,0,a)
   }
 }
 
 function riverside(p:Batch) {
   for(let z=197;z<=298;z+=1.5) {
-    if(Math.abs(z-248)<4) continue
+    if(z>=252 && z<=270) continue
     p.add('rock',riverX(z)-halfRiver+.25,.07,z,1.12,.61,2,'#86847a',z)
   }
-  for(const z of [202,215,228,240,265,275,285,296]) {
+  for(const z of [202,215,228,240,285,296]) {
     const x=riverX(z)-halfRiver-5
     p.box(x,2.1,z,.36,4.2,.36,'#705844')
     p.add('crown',x,5,z,5.2,3.6,5.2,'#658747')
@@ -554,6 +637,56 @@ function eastPlaza(g:Batch,p:Batch) {
   }
 }
 
+function entrances(g:Batch,streets:number[],right:number,bottom:number) {
+  const pads:number[]=[]
+  function pave(l:number,r:number,n:number,s:number) {
+    groundRect(pads,(l+r)/2,.018,(n+s)/2,r-l,s-n)
+  }
+  // West ring approach, gym forecourts and the A6 colonnade.
+  pave(-195.3,-168,206,236)
+  pave(-306,-257,238,258)
+  pave(-247,-230,264,295)
+  pave(-244,-230,248,264)
+  pave(-38,-24,-132,-100)
+  // B4 steps to the east bank and arch landing, and B3's open west court.
+  pave(151,170,37,77)
+  pave(101,151,50,58)
+  pave(101,109,58,112)
+  pave(109,151,104,112)
+  pave(143,151,58,104)
+  pave(217,271,61,80)
+  for(const b of buildings) if(b.id==='B1'||b.id==='B2') {
+    const [arm,turn]=collegeLink(b).beams
+    const x=b.x+turn.x,z=b.z+arm.z
+    pave(b.x+b.w/2,x+3,z-3,z+3)
+    if(b.id==='B1') pave(x-3,x+3,z+3,-30.1)
+    else pave(x-3,x+3,13.9,z-3)
+  }
+  // Extend the east ring south to the lane between C9 and C7. Butt the
+  // asphalt rectangles at the junctions so they have no duplicate faces.
+  const gate=buildings.find(b=>b.id==='G2')!.x
+  const lane=264
+  groundRect(streets,right,.022,(bottom+5+lane-5)/2,10,lane-bottom-10)
+  groundRect(streets,(215+gate+5)/2,.022,lane,gate+5-215,10)
+  groundRect(streets,gate,.022,(lane+5+344.5)/2,10,344.5-lane-5)
+  for(const s of sides) {
+    const walk=right+s*6
+    pave(walk-1,walk+1,bottom+5,lane-5)
+    pave(gate+s*6-1,gate+s*6+1,lane+5,344.5)
+    g.box(gate+s*4.62,.027,306.75,.14,.008,75.5,white)
+    g.box(right+s*4.62,.027,(bottom+lane)/2,.14,.008,lane-bottom-10,white)
+  }
+  pave(215,right-5,lane-7,lane-5)
+  pave(right+5,gate+7,lane-7,lane-5)
+  pave(215,gate-7,lane+5,lane+7)
+  pave(gate+5,gate+7,lane-5,lane+5)
+  pave(311,317,309,323)
+  pave(331,355,308,323)
+  for(let z=274;z<343;z+=8) g.box(gate,.027,z,.13,.008,3.6,'#f4e6b3')
+  for(let x=220;x<320;x+=8) g.box(x,.027,lane,3.6,.008,.13,'#f4e6b3')
+  g.group.add(groundMesh(pads,new T.MeshStandardMaterial({color:paving,map:texture('stoneGrid')})))
+}
+
 function gateDrive(g:Batch) {
   const {x,z}=buildings.find(b=>b.id==='G1')!
   // The central planted islands, guard booths and barriers belong to the gate GLB.
@@ -616,7 +749,7 @@ export function landscape() {
   groundRect(lawns,0,0,0,960,720)
   groundRect(lawns,0,-.62,0,4800,4800)
   g.group.add(groundMesh(lawns,new T.MeshStandardMaterial({
-    color:'#91b574',map:texture('grass'),roughness:.94
+    color:'#7FA262',map:texture('grass'),roughness:.94
   })))
   p.group.add(windTurbine())
   function road(name:string,x:number,z:number,w:number,d:number) {
@@ -649,6 +782,7 @@ export function landscape() {
   road('',-240,-drive.north_m!,96,drive.width_m_est)
   road('',-199.8,265,9,174)
   road('',167,-48.6,280,15)
+  entrances(g,streets,right,bottom)
   g.group.add(groundMesh(streets,new T.MeshStandardMaterial({
     color:asphalt,map:texture('asphalt'),roughness:.9
   })))

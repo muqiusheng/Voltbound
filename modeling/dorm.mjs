@@ -73,7 +73,7 @@ export function dorm(m,{id,w,d}) {
     f.box(0,0,.06,span,3.35,.1,glass,'glass')
     for(let i=-7;i<=7;i++) f.box(i*1.65,0,0,.1,3,.1,graphite)
     f.box(0,2.97,-.09,span,1.02,.2,graphite)
-    f.sign(id,0,3.1,-.115,6.22,.74,'#E3D4B4')
+    f.sign(id,0,3.06,-.115,5.4,.84,'#E3D4B4')
     for(let i=-1;i<=1;i++) {
       f.part('doors',i*2.45,.42,-.02,'#75878a',1,.94,1,'glass')
       f.part('jambs',i*2.45,.42,-.08,pale,1,.94)

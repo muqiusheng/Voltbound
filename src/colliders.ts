@@ -1,6 +1,6 @@
 import { wings, collegeLink } from './footprints.ts'
 import { buildings, pools, bridges, deckHeight, riverX, halfRiver, supports, fence, towers,
-  courtFences, gymAnnex, overpass } from './layout.ts'
+  courtFences, gymAnnex, overpass, upperWalk, bridgePiers, bridgeStairs, flight } from './layout.ts'
 
 export type Collider = {id:string,x:number,z:number,w:number,d:number,h:number,base:number}
 export const solids: Collider[]=[]
@@ -57,7 +57,7 @@ for (const b of buildings) {
       break
     case 'C10':
       for(let i=0;i<20;i++) {
-        const cut=10*(i+.5)/20
+        const cut=16*(i+.5)/20
         local(-cut/2,d*((i+.5)/20-.5),w-cut,d/20)
       }
       local(-w/2-2,18,4,18,8.4)
@@ -94,8 +94,15 @@ for (const p of pools) add('pool',p.x,p.z,p.w,p.d,4)
 add('gymAnnex',gymAnnex.x,gymAnnex.z,gymAnnex.w,gymAnnex.d,gymAnnex.h)
 for(const {id,x1,z1,x2,z2} of courtFences)
   add(id+'_fence',(x1+x2)/2,(z1+z2)/2,x2-x1||.08,z2-z1||.08,2.8)
-for(const x of [overpass.west+2,overpass.east-2])
-  add('overpassStairs',x,overpass.z+6,3.6,7.2,4.8)
+for(const {x,z} of bridgePiers) add('overpassPier',x,z,1.05,1.05,4.1)
+for(const {x,z,dir} of bridgeStairs) {
+  const length=2*flight.run+flight.landing
+  add('overpassStairs',x,z+dir*length/2,flight.width,length,upperWalk.y)
+}
+const {arm,east,width,y}=upperWalk
+add('overpassDeck',(arm+east)/2,upperWalk.z,east-arm+width,width,y,y-.56)
+add('overpassArm',arm,254.7,width,11.4,y,y-.56)
+add('overpassArm',east,258.2,width,4.4,y,y-.56)
 add('relief',-46,41,10,.6,2.6)
 for (const {x,z} of supports) add('column',x,z,1.15,1.15,5)
 for (const z of [82,105]) add('skywalk',-13.5,z,29.8,12,8.2,4.6)
@@ -108,7 +115,7 @@ for(const s of towers) {
 }
 
 export function floorAt(x:number,z:number) {
-  for(const b of bridges) if(Math.abs(z-b.z)<b.width/2 && x>=b.west && x<=b.east)
+  for(const b of bridges) if(Math.abs(z-b.z)<b.width/2 && (b===overpass || (x>=b.west && x<=b.east)))
     return deckHeight(b,x)
   return 0
 }

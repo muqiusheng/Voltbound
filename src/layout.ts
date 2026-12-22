@@ -19,7 +19,7 @@ const bends: [number,number][] = [
   [380,-2400],[213,-460],
   [line[0].threejs_x,line[0].threejs_z],[130,-178.2],[149,-143],[149,-91],
   [101,-48.6],[line[2].threejs_x,0],[87,108],[85,126],[68,176.9],
-  [72,193],[68,248],[46,280],[45,301],[line[4].threejs_x,line[4].threejs_z],
+  [72,193],[70,260],[51,284],[52,325],[25,352],
   [-48,405],[-220,2400]
 ]
 // Round each corner locally so the long off-campus reaches cannot pull the
@@ -45,7 +45,15 @@ export function riverX(z:number) {
 export const bay = {west:40,east:136,halfDepth:13}
 export const pools = [[bay.west,riverX(0)],[riverX(0),bay.east]].map(([a,b])=>
   ({x:(a+b)/2,z:0,w:b-a,d:2*bay.halfDepth}))
-export const overpass = {id:'BR_OVERPASS',x:73.5,z:248,west:43,east:104,width:4.8,arch:false}
+export const overpass = {id:'BR_OVERPASS',x:73.5,z:260,west:42,east:105,width:7,arch:false}
+export const upperWalk = {z:overpass.z+2.5,y:4.65,width:4.2,west:38,east:104,arm:35.8,ramp:3}
+export const bridgePiers = [38,54,67,80,93,104].map(x=>({x,z:upperWalk.z}))
+bridgePiers.push({x:upperWalk.arm,z:251.5},{x:upperWalk.east,z:257})
+export const bridgeStairs = [
+  {x:upperWalk.west,z:upperWalk.z+upperWalk.width/2,dir:1},
+  {x:upperWalk.east,z:256,dir:-1}
+]
+export const flight = {run:4.5,landing:1.8,width:3.8,steps:14}
 export const bridges = water.bridges.map(b=>{
   const x=b.center.threejs_x,z=b.center.threejs_z
   const arch=b.id==='BR_ARCH'
@@ -56,7 +64,7 @@ export const bridges = water.bridges.map(b=>{
 }).concat(overpass)
 export type Bridge = typeof bridges[number]
 export function deckHeight(b:Bridge,x:number) {
-  if(b.id===overpass.id) return .35
+  if(b.id===overpass.id) return .45*Math.max(0,1-Math.max(0,b.west-x,x-b.east)/upperWalk.ramp)
   // Leave headroom above the water for the three spans, with level road ends.
   if(b.id==='BR_S') return .09+Math.min(1,(x-b.west)/10,(b.east-x)/10)*1.15
   const u=(x-b.west)/(b.east-b.west)

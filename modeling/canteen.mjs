@@ -3,7 +3,7 @@ import {solar,sides} from './roof.mjs'
 const dark='#464B52', metal='#c4cccc', white='#E4E2DA'
 export function canteen(m,{w,d}) {
   const a=w/2,b=d/2
-  const outline=[[-a,-b],[-a,b],[a-10,b],[a,-b]]
+  const outline=[[-a,-b],[-a,b],[a-16,b],[a,-b]]
   m.panel(outline.map(([x,z])=>[x,12.92,z]),'#686a6c')
   for(let i=0;i<4;i++) {
     const [x,z]=outline[i], [X,Z]=outline[(i+1)%4]
@@ -13,6 +13,27 @@ export function canteen(m,{w,d}) {
     for(let j=0;j<3;j++) {
       const y=j*4.2
       f.box(0,y,0,len,.47,.68,dark)
+      if(i!==0) {
+        // Deep masonry returns, with a solid stair core at the southwest corner.
+        const left=i===1?8:2.25, right=2.25, span=len-left-right
+        const n=Math.round(span/4.8), pitch=span/n
+        const sill=j===2?1.05:.7, height=j===2?2.16:2.8
+        const opening=pitch-(j===2?1.75:1.28)
+        f.box((left-len)/2,y+.47,0,left,3.73,.68,dark)
+        f.box((len-right)/2,y+.47,0,right,3.73,.68,dark)
+        for(let k=0;k<n;k++) {
+          const u=-len/2+left+(k+.5)*pitch
+          f.box(u,y+.47,0,pitch,sill-.47,.68,dark)
+          f.box(u,y+sill+height,0,pitch,4.2-sill-height,.68,dark)
+          for(const t of sides)
+            f.box(u+t*(pitch+opening)/4,y+sill,0,(pitch-opening)/2,height,.68,dark)
+          f.box(u,y+sill,.24,opening,height,.12,j===1?'#c9a26d':'#4b6471',j===1?'warm':'glass')
+          f.box(u,y+sill,.16,.09,height,.12,dark)
+          f.box(u,y+sill+height*.74,.15,opening,.08,.12,dark)
+          f.box(u,y+sill-.09,-.06,opening+.16,.09,.34,metal)
+        }
+        continue
+      }
       if(i===0 && j===2) {
         f.box(-len/3,y,0,len/3,4.27,.58,'#696b6d')
         for(let k=0;k<9;k++) {
@@ -24,7 +45,7 @@ export function canteen(m,{w,d}) {
         f.sign('C10',-len/3,9.4,-.08,13.8,2.44,'#202328')
         continue
       }
-      const r=i===0 && j===1?-2.94:.3
+      const r=j===1?-2.94:.3
       f.box(0,y+.47,r,len-.6,3.73,.15,j===1?'#c9a26d':'#4b6471',j===1?'warm':'glass')
       f.box(0,y+3.15,r-.12,len-.6,.09,.17,dark)
       const n=Math.ceil(len/1.65)
@@ -55,7 +76,12 @@ export function canteen(m,{w,d}) {
   south.box(-a+10,1.86,-5.4,3,.24,5.4,metal)
   stairs(south,-a+8.76,-2.7,2.1,12,-1)
   south.box(-a+1,3.98,-2.7,4,.22,2.7,white)
-  solar(m,(a-10)/2,12.92,0,a-11,d-3)
+  // Step the panel rows back along the sloping east parapet.
+  const rows=Math.round((d-3)/3.1), pitch=(d-3)/rows
+  for(let row=0;row<rows;row++) {
+    const z=-b+1.5+(row+.5)*pitch, edge=a-16*(z+pitch/2+b)/d-1
+    solar(m,edge/2,12.92,z,edge,pitch)
+  }
   // Two exhaust trunks with elbow outlets and pairs of packaged condenser units.
   for(const x of [-18.9,-6.8]) {
     m.box(x,13.46,0,1.35,1.06,48,metal)

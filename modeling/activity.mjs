@@ -28,7 +28,6 @@ export function activity(m) {
       if(r && !windows) for(const a of [u,v]) f.box(a,bottom(a),0,.022,top(a)-bottom(a),.025,brick)
     }
     if(left || right) {
-      for(let j=0;j<4;j++) f.box(len/2,0,-2+j*.5,len,.15*(j+1),.51,'#c5c4c0')
       const p=(u,y)=>f.pos(u,y,.47)
       m.panel([p(0,0),p(len,0),left?p(0,left):p(len,right)],'#36515d','glass')
       for(let u=1;u<len;u+=1.55) f.box(u,0,.28,.12,bottom(u),.23,black)
@@ -63,6 +62,34 @@ export function activity(m) {
       const window=(a[1]===-24.3 && b[1]===-24.3) || (a[0]===24.3 && b[0]===24.3)
       elevation(a,b,height,a[0]===-24.3?8:0,b[0]===-24.3?8:0,window)
     }
+  }
+  // Offset the two entrance edges as a single folded stair. Both halves use
+  // the same mitre vertex at each depth, up to the recessed glass threshold.
+  const [start,fold,end]=west.slice(2,5)
+  function normal([x,z],[X,Z]) {
+    const length=Math.hypot(X-x,Z-z)
+    return [(z-Z)/length,(X-x)/length]
+  }
+  const a=normal(start,fold), b=normal(fold,end)
+  const scale=1+a[0]*b[0]+a[1]*b[1]
+  const mitre=[(a[0]+b[0])/scale,(a[1]+b[1])/scale]
+  const stone='#c5c4c0'
+  function edge(r,y) {
+    return [start,fold,end].map(([x,z],i)=>{
+      const [dx,dz]=[a,mitre,b][i]
+      return [x+r*dx,y,z+r*dz]
+    })
+  }
+  for(let j=0;j<4;j++) {
+    const r=2-j*.5, next=j===3?-.47:r-.5, y=.15*(j+1)
+    const lower=edge(r,y-.15), front=edge(r,y), back=edge(next,y)
+    for(let k=0;k<2;k++) {
+      m.panel([lower[k],lower[k+1],front[k+1],front[k]],stone)
+      m.panel([front[k],front[k+1],back[k+1],back[k]],stone)
+    }
+    const foot=edge(r,0), heel=edge(next,0)
+    m.panel([foot[0],front[0],back[0],heel[0]],stone)
+    m.panel([foot[2],heel[2],back[2],front[2]],stone)
   }
   const side=m.facade(Math.atan2(18-24.3,13),-19,18)
   for(let i=0;i<4;i++) {

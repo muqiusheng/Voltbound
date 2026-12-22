@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { Batch, stone, white, glass, dark, east } from './geometry.ts'
 import { type Building, supports, towers } from './layout.ts'
 import { collegeLink, wings } from './footprints.ts'
@@ -82,7 +83,8 @@ function apartments(f:Face,p:Wing,len:number,wall:string,gable:boolean,entry:boo
   if(gable) {
     for(let j=0;j<12;j++) {
       const y=(j+.5)*fh
-      f.box(0,y,-.45,len,fh,.9,Math.floor(j/3)%2?wall:'#66625D')
+      // Recess the outer face too, clear of the long walls' end returns.
+      f.box(0,y,-.51,len-.12,fh,.9,Math.floor(j/3)%2?wall:'#66625D')
       f.box(-len*.21,y,.04,1.68,1.68,.11,'#46484A')
       f.box(-len*.21,y,.11,1.45,1.45,.06,'#DDE8DF')
     }
@@ -445,9 +447,18 @@ export function arcade() {
   const sand='#9C8D7C'
   for(const {x,z} of supports) {
     m.box(x,2.35,z,1.15,4.7,1.15,sand)
-    m.box(x,4.49,128,1.15,.42,16,sand)
+    if(z===122) m.box(x,4.49,128,1.15,.42,16,sand)
   }
   slabs.box(-13.5,5.3,128,34,1.2,16,sand)
+  const lights=new Batch()
+  for(const z of [122,126,130,134]) {
+    m.box(-13.5,4.57,z,23.85,.26,.5,'#B5A594')
+    for(const x of [-21,-13.5,-6]) lights.box(x,4.43,z,5.4,.04,.16,'#FFE1AC')
+  }
+  const strips=lights.finish('南连廊灯带',false)
+  const warm=new T.MeshBasicMaterial()
+  for(const mesh of strips.children) if(mesh instanceof T.InstancedMesh) mesh.material=warm
+  m.group.add(strips)
   m.sign('公共教学楼',-13.5,5.3,136.03,10,1.18,0,sand,'#CBB382')
   m.sign('二号教学楼',-26,2.35,134.61,.88,3.82,0,'#33363A','#FFFFFF')
   // Enclosed second-floor galleries span the full depth of the museum links.

@@ -4,7 +4,7 @@ const trim='#bcc2c2', frame='#2e353d', glass='#415763'
 export function teaching(m,{id,w,d}) {
   const opening=id==='A2'?1:id==='A3'?-1:0
   const wall=opening?'#82888C':'#7E868A'
-  function elevation(f,len) {
+  function elevation(f,len,tower=0) {
     const span=len-1.4
     f.box(0,0,.54,len,16,.68,wall)
     for(const y of [.6,8.6,12.6]) {
@@ -20,7 +20,8 @@ export function teaching(m,{id,w,d}) {
       f.box(u,4.54,-.22,.09,2.89,.16,trim)
     }
     f.box(0,4.57,-.12,span,2.82,.69,glass,'glass')
-    for(const y of [4.4,7.39]) f.box(0,y,-.25,len,.17,.82,trim)
+    const stop=tower?8.05:0
+    for(const y of [4.4,7.39]) f.box(-tower*stop/2,y,-.25,len-stop,.17,.82,trim)
     f.box(0,6.74,-.17,span,.08,.09,frame)
     f.box(0,16,0,len,.5,.36,wall)
     for(const s of sides) f.box(s*(len/2-.37),0,0,.74,16,1.21,wall)
@@ -29,7 +30,7 @@ export function teaching(m,{id,w,d}) {
     const z=s*(d/2-6)
     m.box(0,8,z,w-2,16,10,wall)
     m.box(0,16.1,z,w,.2,12,trim)
-    elevation(m.facade(s===1?0:Math.PI,0,s*d/2),w)
+    elevation(m.facade(s===1?0:Math.PI,0,s*d/2),w,s===1?opening:0)
     elevation(m.facade(s===1?Math.PI:0,opening*6,s*(d/2-12)),w-(opening?12:24))
     for(const t of sides) {
       const end=m.facade(t*Math.PI/2,t*w/2,z)
@@ -70,7 +71,7 @@ export function teaching(m,{id,w,d}) {
       for(const v of [1.22,2.5]) f.box(0,y+v,-.53,5.6,.1,.15,frame)
     }
     for(const t of sides) f.box(t*3.45,0,-.65,1.1,19.9,.38,wall)
-    for(let i=0;i<10;i++) f.box(0,17.8+i*.24,-.67,6.1,.17,.45,'#464A4E')
+    for(let i=0;i<10;i++) f.box(0,17.8+i*.24,-.62,6.1,.17,.45,'#464A4E')
   }
-  m.box(x,20.3,z,8.15,.4,10.2,'#464A4E')
+  m.box(x,20.3,z,8.05,.4,10.1,'#464A4E')
 }
