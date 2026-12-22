@@ -7,7 +7,7 @@ const shapes = {
   rock:new T.DodecahedronGeometry(.5)
 }
 type Shape = keyof typeof shapes
-const surface = new T.MeshLambertMaterial()
+const surface = new T.MeshStandardMaterial({roughness:.86,metalness:.03,envMapIntensity:.45})
 const dummy = new T.Object3D()
 
 // Batch by geometry within each replaceable building or landscape sector.

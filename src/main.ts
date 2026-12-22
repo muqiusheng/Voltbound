@@ -9,6 +9,7 @@ import { Batch } from './geometry.ts'
 import { arcade } from './buildings.ts'
 import { landscape } from './landscape.ts'
 import { loadBuildings } from './modelLoader.ts'
+import { texture } from './textures.ts'
 
 type Mode = 'fp' | 'tp' | 'overview' | 'fly'
 type XYZ = [number,number,number]
@@ -16,6 +17,8 @@ const params=new URLSearchParams(location.search)
 const el=(id:string)=>document.getElementById(id)!
 const canvas=el('scene') as HTMLCanvasElement
 const renderer=new T.WebGLRenderer({canvas,antialias:true})
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.02
 const scene=new T.Scene()
 const camera=new T.PerspectiveCamera(64,1,.08,2600)
 const player=new Player()
@@ -33,19 +36,47 @@ const buildings=new T.Group()
 const fog=new T.Fog(0xd3e7ef,125,620)
 scene.fog=fog
 scene.background=new T.Color(0x91c9ef)
-const sky=new T.Mesh(new T.SphereGeometry(2100,32,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,
-  vertexShader:`varying float height;
-    void main(){height=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying float height;
-    void main(){
-      gl_FragColor=vec4(mix(vec3(.67,.82,.9),vec3(.115,.439,.84),smoothstep(-.08,.72,height)),1.);
-      #include <colorspace_fragment>
-    }`
-}))
 const sun=new T.DirectionalLight(0xfff3dc,2.08)
 sun.target.position.set(-45,0,119)
 sun.position.set(65,185,193)
+const sky=new T.Mesh(new T.SphereGeometry(2100,32,24),new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,
+  uniforms:{sunDir:{value:sun.position.clone().sub(sun.target.position).normalize()}},
+  vertexShader:`varying vec3 direction;
+    void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 direction;
+    uniform vec3 sunDir;
+    float hash(vec2 p){
+      vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+      q+=dot(q,q.yzx+33.33);
+      return fract((q.x+q.y)*q.z);
+    }
+    float noise2d(vec2 p){
+      vec2 i=floor(p), f=smoothstep(0.,1.,fract(p));
+      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+                 mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+    }
+    void main(){
+      vec3 dir=normalize(direction);
+      vec3 color=mix(vec3(.86,.89,.91),vec3(.085,.35,.84),smoothstep(-.06,.73,dir.y));
+      color=mix(vec3(.18,.22,.16),color,smoothstep(-.32,-.02,dir.y));
+      if(dir.y>0.){
+        vec2 p=dir.xz*vec2(1.6,4.2)/(dir.y+.14);
+        float cloud=.68*noise2d(p)+.32*noise2d(p*2.7+4.);
+        color=mix(color,vec3(1.),.24*smoothstep(.52,.82,cloud)*smoothstep(.02,.24,dir.y));
+        float light=max(dot(dir,sunDir),0.);
+        color+=vec3(1.,.83,.59)*(.28*pow(light,18.)+5.*pow(light,650.));
+      }
+      gl_FragColor=vec4(color,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+}))
+// Bake just the dome before enabling shadows, then reuse it behind the campus.
+const pmrem=new T.PMREMGenerator(renderer)
+scene.environment=pmrem.fromScene(new T.Scene().add(sky),0,.1,2600,{size:128}).texture
+pmrem.dispose()
+sky.renderOrder=1
 sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-165,right:165,top:165,bottom:-165,near:1,far:500})
 sun.shadow.camera.updateProjectionMatrix()
@@ -468,6 +499,7 @@ function render(now:number) {
   lastTick=tick
   const dt=Math.min(.1,wallSec)
   windRotor.rotation.z=now*.00035
+  texture('waterNormal')?.offset.set(now*.000018,now*.000012)
   // Keep the countdown running while stationary, in overview and after a throttled frame.
   if(rush.started) advanceRush(fixed || mode==='overview'?wallSec:wallSec-dt,false)
   if(!fixed && mode!=='overview' && !rush.finished) {
@@ -505,6 +537,11 @@ const initial=params.get('cam')
 if(initial && Object.hasOwn(targets,initial)) setFixedCamera(initial)
 else setCameraMode('fp')
 const ready=loadBuildings(buildings).then(()=>{
+  // Three r180 uses scene.environmentIntensity unless the material binds its own map.
+  scene.traverse(node=>{
+    if(node instanceof T.Mesh && node.material instanceof T.MeshStandardMaterial &&
+       node.material.envMapIntensity!==1 && !node.material.envMap) node.material.envMap=scene.environment
+  })
   updateHUD()
   renderer.shadowMap.needsUpdate=true
   render(performance.now())

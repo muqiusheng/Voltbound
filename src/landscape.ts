@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Batch, stone, white } from './geometry.ts'
+import { texture } from './textures.ts'
 import { bay, buildings, bridges, courtFences, gymAnnex, sports, deckHeight, halfRiver, pools, river, riverX, roads, route, type Bridge } from './layout.ts'
 
 const asphalt='#505761', paving='#cecfc7', iron='#27393e', blue='#659ab6'
@@ -252,8 +253,33 @@ function overpass(p:Batch,lights:Batch,b:Bridge) {
   }
 }
 
+// One mesh per surface. World XZ coordinates keep tiles continuous across joins.
+function groundMesh(vertices:number[],material:T.Material,tileSize=1) {
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  if(material instanceof T.MeshStandardMaterial) {
+    const uv=[]
+    for(let i=0;i<vertices.length;i+=3) uv.push(vertices[i]/tileSize,vertices[i+2]/tileSize)
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  }
+  geo.computeVertexNormals()
+  const mesh=new T.Mesh(geo,material)
+  mesh.receiveShadow=true
+  return mesh
+}
+
+function groundRect(vertices:number[],x:number,y:number,z:number,w:number,d:number) {
+  const l=x-w/2,r=x+w/2,a=z-d/2,b=z+d/2
+  vertices.push(l,y,a,l,y,b,r,y,a, r,y,a,l,y,b,r,y,b)
+}
+
 function waterways(ground:Batch, props:Batch, lights:Batch) {
-  const water=new T.MeshStandardMaterial({color:'#2b6f7e',roughness:.22,metalness:.18})
+  const normalMap=texture('waterNormal')
+  normalMap?.repeat.set(1,1) // Water UVs already include the nine-metre tile size.
+  const water=new T.MeshStandardMaterial({
+    color:'#2b6f7e',normalMap,normalScale:new T.Vector2(.35,.35),
+    roughness:.14,metalness:.25,envMapIntensity:1.25
+  })
   // Stop all longitudinal strips at the bay mouths. Fill the crossing once,
   // at exactly the river level, without overlapping planes or interior curbs.
   const {west,east,halfDepth}=bay
@@ -271,12 +297,7 @@ function waterways(ground:Batch, props:Batch, lights:Batch) {
       for(const o of offsets) quad(a,b,x,z,o-width/2,o+width/2)
     }
     if(material===water) quad(0,-halfDepth,0,halfDepth,west,east)
-    const geo=new T.BufferGeometry()
-    geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
-    geo.computeVertexNormals()
-    const mesh=new T.Mesh(geo,material)
-    mesh.receiveShadow=true
-    ground.group.add(mesh)
+    ground.group.add(groundMesh(vertices,material,9))
   }
   ribbon([0],2*halfRiver,.046,water)
   ribbon(sides.map(s=>s*(halfRiver+2.35)),3.5,.047,new T.MeshLambertMaterial({color:blue}))
@@ -439,7 +460,7 @@ function riverside(p:Batch) {
   for(const z of [202,215,228,240,265,275,285,296]) {
     const x=riverX(z)-halfRiver-5
     p.box(x,2.1,z,.36,4.2,.36,'#705844')
-    p.add('crown',x,5,z,5.2,3.6,5.2,'#658346')
+    p.add('crown',x,5,z,5.2,3.6,5.2,'#658747')
     for(let i=0;i<12;i++) {
       const a=tau*i/12
       p.add('rock',x+2*Math.cos(a),3.86,z+2*Math.sin(a),.86,4.5+Math.sin(3*a),.9,'#79944f',a)
@@ -591,8 +612,12 @@ export function landscape() {
   const g=new Batch(),p=new Batch(),lights=new Batch()
   const [south,axis,west,north,power,drive]=roads
   const left=west.east_m!, right=307, top=-north.north_m!, bottom=-south.north_m!
-  g.box(0,-.67,0,4800,.1,4800,'#b2c6a1')
-  g.box(0,-.55,0,960,1.1,720,'#91b574')
+  const lawns:number[]=[],streets:number[]=[]
+  groundRect(lawns,0,0,0,960,720)
+  groundRect(lawns,0,-.62,0,4800,4800)
+  g.group.add(groundMesh(lawns,new T.MeshStandardMaterial({
+    color:'#91b574',map:texture('grass'),roughness:.94
+  })))
   p.group.add(windTurbine())
   function road(name:string,x:number,z:number,w:number,d:number) {
     const horizontal=w>d
@@ -602,7 +627,7 @@ export function landscape() {
       else g.box(x+offset,y,z+pos,size,.008,len,color)
     }
     strip(0,.009,width+4,paving)
-    strip(0,.018,width,asphalt)
+    groundRect(streets,x,.022,z,w,d)
     for(const s of sides) strip(s*(width/2-.38),.026,.14,white)
     for(let t=-length/2+5;t<length/2-2;t+=8) strip(0,.027,.13,'#f4e6b3',t,3.6)
     if(name) {
@@ -624,6 +649,9 @@ export function landscape() {
   road('',-240,-drive.north_m!,96,drive.width_m_est)
   road('',-199.8,265,9,174)
   road('',167,-48.6,280,15)
+  g.group.add(groundMesh(streets,new T.MeshStandardMaterial({
+    color:asphalt,map:texture('asphalt'),roughness:.9
+  })))
   gateDrive(g)
   eastPlaza(g,p)
   g.box(0,.006,0,86,.01,82,paving)
@@ -665,8 +693,13 @@ export function landscape() {
     if(isLamp) return lamp(p,lights,x,z)
     const size=4.6+Math.sin(++index*1.7)*.65
     p.box(x,2,z,.33,4,.33,'#71503b')
-    p.add('crown',x,4.8,z,size,size*1.1,size,['#527f44','#649048','#42764d','#d9ad3d','#699d50'][index%5])
-    p.add('rock',x+.6,5.6,z-.34,size*.74,size*.74,size*.8,index%5===3?'#f3ca4c':'#80aa54')
+    const [shade,lit]=Math.abs(x-riverX(z))<38 ? ['#658747','#79944f'] :
+      (Math.abs(z-bottom)<10 || (x>134 && Math.abs(z+8.1)<16)) ?
+        ['#d7aa3c','#ecc24b'] : ['#416e3f','#507d44']
+    const angle=index*2.4, dx=size*.28*Math.cos(angle), dz=size*.28*Math.sin(angle)
+    p.add('crown',x,5.25,z,size*.88,size,size*.91,lit,angle)
+    p.add('rock',x+dx,4.22,z+dz,size*.76,size*.73,size*.67,shade,angle)
+    p.add('rock',x-dx,4.63,z-dz,size*.69,size*.78,size*.73,index%3?shade:lit,angle+1)
   }
   for(const s of sides) {
     for(let i=0;i<48;i++) {
