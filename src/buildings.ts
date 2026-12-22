@@ -138,14 +138,17 @@ export function blockModel({id,w,d,h}:Building) {
 }
 
 export function arcade() {
-  const m=new Batch()
+  const m=new Batch(),slabs=new Batch()
   for(const {x,z} of supports) m.box(x,2.4,z,.65,4.8,.65,stone)
-  m.box(-13.5,5,128,34,.6,16,white)
-  m.box(-13.5,4.7,136,34,.24,.3,dark)
+  slabs.box(-13.5,5,128,34,.6,16,white)
+  slabs.box(-13.5,4.66,136.12,34.08,.22,.28,dark)
   for(const z of [82,105]) {
-    m.box(-13.5,6.4,z,29.8,3.6,6,glass)
-    for(const y of [4.8,8]) m.box(-13.5,y,z,29.8,.4,6.2,stone)
-    for(let x=-28;x<=1;x+=1.8) m.box(x,6.4,z,.16,3.6,6.1,white)
+    m.box(-13.5,6.4,z,29.8,2.8,6,glass)
+    for(const y of [4.8,8]) slabs.box(-13.5,y,z,29.9,.4,6.2,stone)
+    for(let x=-28;x<=1;x+=1.8) m.box(x,6.4,z,.16,2.8,6.1,white)
   }
+  const roof=slabs.finish('连廊顶板')
+  roof.children.forEach(mesh=>mesh.receiveShadow=false)
+  m.group.add(roof)
   return m.finish('A2–A3')
 }

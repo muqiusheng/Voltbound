@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Player, type Input } from './player.ts'
+import { Rush, type RushOptions } from './rush.ts'
 import { cameras, route } from './layout.ts'
 import { solids, floorAt } from './colliders.ts'
 import { Batch } from './geometry.ts'
@@ -44,12 +45,13 @@ sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-165,right:165,top:165,bottom:-165,near:1,far:500})
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(2048,2048)
-sun.shadow.normalBias=.09
-sun.shadow.bias=-.00025
+sun.shadow.normalBias=.14
+sun.shadow.bias=-.0006
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
 scene.add(sky,new T.HemisphereLight(0xe2f3ff,0xe2d5c4,1.82),sun,sun.target,buildings,arcade(),...landscape())
+const windRotor=scene.getObjectByName('wind_rotor')!
 function resize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5))
   renderer.setSize(innerWidth,innerHeight,false)
@@ -62,8 +64,8 @@ resize()
 function student() {
   const body=new Batch()
   body.box(0,1.05,0,.45,.61,.28,'#347293')
-  body.box(0,1.06,.19,.37,.49,.2,'#243549')
-  body.box(0,.97,.3,.29,.19,.045,'#b97a45')
+  body.box(0,1.06,.22,.38,.49,.26,'#243549')
+  body.box(0,.97,.36,.29,.19,.055,'#b97a45')
   body.add('crown',0,1.52,0,.36,.43,.34,'#eabb91')
   body.add('crown',0,1.63,.02,.39,.3,.39,'#292f36')
   const group=body.finish('学生',false)
@@ -80,20 +82,54 @@ function student() {
     group.add(a,l)
     limbs.push(a,l)
   }
-  return {group,limbs}
+  const shade=document.createElement('canvas')
+  shade.width=shade.height=64
+  const ctx=shade.getContext('2d')!
+  const radial=ctx.createRadialGradient(32,32,0,32,32,32)
+  radial.addColorStop(0,'#101e29aa')
+  radial.addColorStop(.48,'#101e2966')
+  radial.addColorStop(1,'#101e2900')
+  ctx.fillStyle=radial
+  ctx.fillRect(0,0,64,64)
+  const shadow=new T.Mesh(new T.PlaneGeometry(1.16,1.16),new T.MeshBasicMaterial({
+    map:new T.CanvasTexture(shade),transparent:true,depthWrite:false
+  }))
+  shadow.rotation.x=-Math.PI/2
+  group.add(shadow)
+  return {group,limbs,shadow}
 }
 const avatar=student()
 const arrows=new Batch()
+const marks:{x:number,z:number}[]=[]
 for(let i=1;i<route.length;i++) {
   const a=route[i-1],b=route[i],dx=b.x-a.x,dz=b.z-a.z
   const len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len
   for(let j=1;j<len;j+=3.5) {
     const x=a.x+ux*j,z=a.z+uz*j
-    for(const s of [-1,1]) arrows.line(x,z,x-.57*ux+s*.5*uz,z-.57*uz-s*.5*ux,
-      floorAt(x,z)+.085,.16,.025,'#008779')
+    marks.push({x,z})
+    for(const s of [-1,1]) arrows.line(x,z,x-.4275*ux+s*.375*uz,z-.4275*uz-s*.375*ux,
+      floorAt(x,z)+.085,.12,.019,'#008779')
   }
 }
 const guide=arrows.finish('P01 → P06',false)
+const chevrons=guide.children[0] as T.InstancedMesh
+const original=chevrons.instanceMatrix.array.slice()
+const hiddenMarks=new Set<number>()
+function updateArrows() {
+  marks.forEach(({x,z},i)=>{
+    const hide=(player.x-x)**2+(player.z-z)**2<3.5**2
+    if(hide===hiddenMarks.has(i)) return
+    const start=i*32 // Two transforms per chevron
+    if(hide) {
+      hiddenMarks.add(i)
+      for(const m of [start,start+16]) chevrons.instanceMatrix.array[m+13]=-2
+    } else {
+      hiddenMarks.delete(i)
+      chevrons.instanceMatrix.array.set(original.subarray(start,start+32),start)
+    }
+    chevrons.instanceMatrix.needsUpdate=true
+  })
+}
 scene.add(avatar.group,guide)
 
 let mode:Mode='fp', fixed=false, blind=false, guided=true
@@ -102,15 +138,40 @@ const keys=new Set<string>()
 const modes=document.querySelectorAll<HTMLButtonElement>('[data-mode]')
 const places=document.querySelectorAll<HTMLButtonElement>('[data-place]')
 const clean=params.get('hud')==='0'
+const rush=new Rush()
+const result=el('result') as HTMLDialogElement
+const bestKey='suep.rush.bestSec'
+try {
+  const value=Number(localStorage.getItem(bestKey))
+  if(value>0 && Number.isFinite(value)) rush.bestSec=value
+} catch { /* Storage may be unavailable in a private browser. */ }
+let roamSettings={blind,guided}
+let rushOptions:RushOptions={}
+let lastTick=0
+function updateCountdown() {
+  const n=Math.ceil(rush.remainingSec*10)
+  const pad=(v:number)=>String(v).padStart(2,'0')
+  const clock=pad(Math.floor(n/600))+':'+pad(Math.floor(n/10)%60)+'.'+n%10
+  if(el('clock').textContent!==clock) el('clock').textContent=clock
+  el('countdown').classList.toggle('urgent',rush.remainingSec<=15)
+  el('ready').hidden=rush.started
+}
 function updateHUD() {
   const show=guided && !blind && !fixed && !clean
   el('hud').hidden=clean
   el('guide').hidden=blind
   el('guide').setAttribute('aria-pressed',String(guided))
   el('blind').setAttribute('aria-pressed',String(blind))
-  el('trip').hidden=!show
+  el('trip').hidden=!show || rush.active
+  el('roam').setAttribute('aria-pressed',String(!rush.active))
+  el('rush').setAttribute('aria-pressed',String(rush.active))
+  el('countdown').hidden=!rush.active || rush.finished
+  el('blind').hidden=rush.active
+  buildings.traverse(node=>{
+    if(node instanceof T.Mesh && node.material.map) node.visible=!blind
+  })
   guide.visible=show
-  el('places').hidden=blind || mode!=='overview'
+  el('places').hidden=blind || mode!=='overview' || (rush.active && !guided)
   modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
   el('help').textContent=mode==='overview'?'左键旋转    右键平移    滚轮缩放':
     'WASD 移动    Shift 跑步    空格跳跃    拖动转向    点击锁定鼠标    Esc 解锁'
@@ -124,6 +185,8 @@ const ray=new T.Ray(),hit=new T.Vector3(),follow=new T.Vector3()
 function syncCamera(dt=0) {
   const {x,y,z,yaw,pitch}=player
   avatar.group.position.set(x,y,z)
+  avatar.shadow.position.y=floorAt(x,z)-y+.025
+  avatar.shadow.material.opacity=Math.max(0,1+avatar.shadow.position.y*.7)
   avatar.group.rotation.y=-yaw
   avatar.group.visible=!fixed && mode==='tp'
   if(fixed || mode==='overview') return
@@ -133,7 +196,7 @@ function syncCamera(dt=0) {
     return
   }
   // Clip the smoothed camera arm against the same solid volumes as the player.
-  ray.origin.set(x,y+1.36,z)
+  ray.origin.set(x,y+1.56,z)
   const tilt=T.MathUtils.clamp(.26-pitch,-.21,1.3)
   follow.set(-Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt))
     .multiplyScalar(4.6).add(ray.origin)
@@ -150,7 +213,7 @@ function syncCamera(dt=0) {
 }
 
 const targets:Record<string,XYZ>={
-  CAM_P01:[-97.2,3,140],CAM_P04:[0,12,60],CAM_P06:[-45,4,97.2],
+  CAM_P01:[-97.2,3,140],CAM_P04:[0,9,95],CAM_P06:[-45,4,97.2],
   CAM_A0_EAST:[0,18,0],CAM_G1_EAST:[425,4,-5],CAM_OVERVIEW:[0,0,0]
 }
 const presets:Record<string,[XYZ,XYZ]>={
@@ -167,8 +230,8 @@ function switchView(next:Mode,locked=false) {
   mode=next
   orbit.enabled=mode==='overview' && !fixed
   const high=mode==='overview'
-  fog.near=high?760:125
-  fog.far=high?2200:620
+  fog.near=high?640:125
+  fog.far=high?1720:620
   if((fixed || high) && document.pointerLockElement===canvas) document.exitPointerLock()
   updateHUD()
 }
@@ -198,12 +261,63 @@ function teleportPlayer(x:number,y:number,z:number,yawRad=0,pitchRad=0) {
   setCameraMode(mode==='tp'?'tp':'fp')
 }
 function resetPlayer() {
+  if(rush.active) return startRushMode(rushOptions)
   const start=new Player()
   teleportPlayer(start.x,start.y,start.z)
 }
+function startRushMode(options:RushOptions={}) {
+  if(!rush.active) roamSettings={blind,guided}
+  result.close()
+  rushOptions={...options}
+  rush.start(options)
+  blind=false
+  guided=rush.usedGuide
+  teleportPlayer(-97.2,0,216)
+  lastTick=performance.now()
+  updateCountdown()
+}
+function stopRushMode() {
+  if(!rush.active) return
+  result.close()
+  rush.stop()
+  blind=roamSettings.blind
+  guided=roamSettings.guided
+  clearInput()
+  updateHUD()
+}
+function getRushState() {
+  const {active,started,finished,won,elapsedSec,remainingSec,limitSec,bestSec}=rush
+  return {active,started,finished,won,elapsedSec,remainingSec,limitSec,bestSec}
+}
+function advanceRush(seconds:number,moved:boolean) {
+  if(!rush.active || rush.finished) return
+  rush.advance(seconds,moved,player.arrived)
+  updateCountdown()
+  if(!rush.finished) return
+  if(rush.won) {
+    try { localStorage.setItem(bestKey,String(rush.bestSec)) } catch { /* In-memory best remains available. */ }
+  }
+  clearInput()
+  if(document.pointerLockElement===canvas) document.exitPointerLock()
+  updateHUD()
+  el('verdict').textContent=rush.won?'准时赶上早八！':'迟到了'
+  el('verdict').classList.toggle('late',!rush.won)
+  el('score').textContent=rush.elapsedSec.toFixed(1)+' 秒'
+  el('best').textContent=rush.bestSec===null?'暂无成绩':rush.bestSec.toFixed(1)+' 秒'
+  el('assisted').textContent=rush.usedGuide?'开启过':'未开启'
+  if(!clean) result.showModal()
+}
+function move(input:Input,seconds:number) {
+  if(rush.finished) return
+  const before=player.distance
+  const dt=rush.active?Math.min(seconds,rush.remainingSec):seconds
+  const used=player.step(input,dt,rush.active)
+  if(used!==undefined) advanceRush(used,player.distance>before || !player.grounded)
+}
 function stepMovement(input:Input,dtSec:number) {
   if(fixed || mode==='overview') setCameraMode('fp')
-  player.step(input,dtSec)
+  move(input,dtSec)
+  lastTick=performance.now()
   syncCamera()
 }
 function getPlayerState() {
@@ -213,12 +327,20 @@ function getPlayerState() {
 modes.forEach(b=>b.onclick=()=>setCameraMode(b.dataset.mode as Mode))
 places.forEach(b=>b.onclick=()=>overview(b.dataset.place!))
 el('reset').onclick=resetPlayer
-el('blind').onclick=()=>{ blind=!blind; updateHUD() }
-el('guide').onclick=()=>{ guided=!guided; updateHUD() }
+el('rush').onclick=()=>{ if(!rush.active) startRushMode() }
+el('roam').onclick=el('leave').onclick=stopRushMode
+el('retry').onclick=()=>startRushMode(rushOptions)
+result.oncancel=stopRushMode
+el('blind').onclick=()=>{ if(!rush.active) { blind=!blind; updateHUD() } }
+el('guide').onclick=()=>{
+  guided=!guided
+  if(rush.active && guided) rush.usedGuide=true
+  updateHUD()
+}
 window.addEventListener('blur',clearInput)
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('keydown',e=>{
-  if(e.altKey || e.ctrlKey || e.metaKey) return
+  if(e.altKey || e.ctrlKey || e.metaKey || result.open) return
   if(e.code==='Space') e.preventDefault()
   if(e.repeat) return
   switch(e.code) {
@@ -232,7 +354,7 @@ window.addEventListener('keydown',e=>{
   keys.add(e.code)
 })
 canvas.addEventListener('pointerdown',e=>{
-  if(mode==='overview'||fixed||e.button!==0||document.pointerLockElement) return
+  if(rush.finished||mode==='overview'||fixed||e.button!==0||document.pointerLockElement) return
   drag=true
   travel=0
   canvas.setPointerCapture(e.pointerId)
@@ -258,16 +380,24 @@ function render(now:number) {
   lastFrameMs=previous?now-previous:0
   previous=now
   avgFrameMs=avgFrameMs?avgFrameMs*.94+lastFrameMs*.06:lastFrameMs
-  const dt=Math.min(.1,lastFrameMs/1000)
-  if(!fixed && mode!=='overview') {
+  const tick=performance.now()
+  const wallSec=rush.active?(tick-lastTick)/1000:lastFrameMs/1000
+  lastTick=tick
+  const dt=Math.min(.1,wallSec)
+  windRotor.rotation.z=now*.00035
+  // Keep the countdown running while stationary, in overview and after a throttled frame.
+  if(rush.started) advanceRush(fixed || mode==='overview'?wallSec:wallSec-dt,false)
+  if(!fixed && mode!=='overview' && !rush.finished) {
     const forward=down('KeyW')-down('KeyS'),right=down('KeyD')-down('KeyA')
     const run=keys.has('ShiftLeft')||keys.has('ShiftRight')
-    if(forward||right||jump||!player.grounded) player.step({forward,right,run,jump},dt)
+    if(forward||right||jump||!player.grounded) move({forward,right,run,jump},dt)
+    else if(rush.started) advanceRush(dt,false)
     jump=false
     const stride=forward||right ? Math.sin(now*(run?.014:.009))*.54 : 0
     avatar.limbs.forEach((limb,i)=>limb.rotation.x=(i===1||i===2)?stride:-stride)
   }
   syncCamera(dt)
+  if(guide.visible) updateArrows()
   sky.position.copy(camera.position)
   if(!el('trip').hidden) {
     const sec=Math.floor(player.elapsed)
@@ -288,11 +418,12 @@ const initial=params.get('cam')
 if(initial && Object.hasOwn(targets,initial)) setFixedCamera(initial)
 else setCameraMode('fp')
 const ready=loadBuildings(buildings).then(()=>{
+  updateHUD()
   renderer.shadowMap.needsUpdate=true
   render(performance.now())
   renderer.setAnimationLoop(render)
 })
 const app={waitUntilReady:()=>ready,setFixedCamera,setCameraMode,teleportPlayer,
-  resetPlayer,stepMovement,getPlayerState,getPerformanceStats}
+  resetPlayer,stepMovement,getPlayerState,getPerformanceStats,startRushMode,stopRushMode,getRushState}
 declare global { interface Window { __CAMPUS_APP__: typeof app } }
 window.__CAMPUS_APP__=app

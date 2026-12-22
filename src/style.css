@@ -6,6 +6,25 @@ canvas:active { cursor: grabbing }
 #hud { position: fixed; inset: 24px; pointer-events: none; font-variant-numeric: tabular-nums }
 .panel { display: flex; gap: 4px; align-items: center; padding: 5px; background: #102935e8; border: 1px solid #ffffff32; border-radius: 14px; box-shadow: 0 4px 16px #102a3929 }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+button { white-space: nowrap }
+#countdown { display: grid; grid-template-columns: auto auto; gap: 3px 16px; margin: 10px auto; width: fit-content; padding: 12px 20px }
+#countdown b, #ready { grid-column: 1/-1; text-align: center }
+#ready, .destination { color: #a9cbd3; font-size: 13px }
+#clock { color: #91efd5; font: 700 28px/1.2 system-ui,sans-serif; font-variant-numeric: tabular-nums }
+#countdown.urgent { background: #55242af2; border-color: #ffad96 }
+.urgent #clock, #verdict.late { color: #ffad96 }
+#result { color: inherit; font-variant-numeric: tabular-nums; background: #102935; width: min(380px,94vw); border: 1px solid #ffffff36; border-radius: 20px; padding: 26px; box-shadow: 0 14px 50px #07182155 }
+#result::backdrop { background: #091e3066 }
+#verdict { font-size: 26px; margin: 8px 0 20px; color: #91efd5; text-wrap: balance }
+dl { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; border-block: 1px solid #ffffff2b; padding-block: 16px }
+dd { margin: 0; text-align: right; font-weight: 700 }
+#score { font-size: 18px }
+#result p { font-size: 13px; color: #c0d5dc }
+.choices { display: flex; gap: 6px; margin-top: 22px }
+.choices button { flex: 1; background: #ffffff12 }
+#retry { background: #91efd5; color: #123c40 }
+.choices button:hover { filter: brightness(1.12) }
+@media(prefers-reduced-motion:no-preference) { button:active { scale: .96 } }
 .brand { font-size: 18px; letter-spacing: .05em; padding: 11px 17px 11px 12px; gap: 9px }
 .brand span { margin: 0 5px }
 .brand svg { width: 26px; height: 26px; fill: #89efd3 }
@@ -20,7 +39,8 @@ kbd { font: 12px system-ui; border: 1px solid currentColor; border-radius: 4px; 
 #meters { border-left: 1px solid #ffffff40; padding-left: 14px }
 footer { position: absolute; bottom: 0; width: 100%; display: grid; justify-items: center; gap: 10px }
 #help { background: #122630bc; padding: 6px 14px; border-radius: 8px; line-height: 1.6; text-align: center; font-size: 12px; white-space: pre-wrap }
-@media(max-width:700px) {
+@media(max-width:840px) {
+  header .brand { display: none }
   #hud { inset: 12px }
   button { font-size: 12px; padding: 0 7px; gap: 4px }
   .brand { padding: 9px 7px; font-size: 14px; gap: 3px; letter-spacing: 0 }
@@ -28,5 +48,11 @@ footer { position: absolute; bottom: 0; width: 100%; display: grid; justify-item
   kbd, .actions svg { display: none }
   #trip { font-size: 12px; padding: 9px; gap: 9px }
   #help { font-size: 11px; padding: 5px 8px }
+}
+@media(max-width:440px) {
+  header { flex-wrap: wrap; justify-content: center; gap: 5px }
+  #result { padding: 18px }
+  #places button { padding: 0 4px }
+  #trip { margin-inline: auto; flex-wrap: wrap; justify-content: center }
 }
 @media(max-width:390px) { button svg { display: none } .brand span { margin: 0 2px } }

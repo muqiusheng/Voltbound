@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { Batch, stone, white } from './geometry.ts'
-import { buildings, bridges, deckHeight, halfRiver, pools, river, riverX, roads, route } from './layout.ts'
+import { buildings, bridges, deckHeight, halfRiver, pools, river, riverX, roads, route, type Bridge } from './layout.ts'
 
-const asphalt='#505761', paving='#cecfc7', iron='#27393e', blue='#179be2'
+const asphalt='#505761', paving='#cecfc7', iron='#27393e', blue='#2a82b5'
 const sides=[-1,1]
 const tau=Math.PI*2
 
@@ -50,9 +50,32 @@ function track() {
   return field
 }
 
+function archRibs(group:T.Group,b:Bridge,count:number) {
+  // Follow the walkable deck on top, with a single narrower opening underneath.
+  const profile=new T.Shape()
+  profile.moveTo(b.west,0)
+  for(let i=0;i<=count;i++) {
+    const x=b.west+(b.east-b.west)*i/count
+    profile.lineTo(x,deckHeight(b,x)-.03)
+  }
+  profile.lineTo(b.east,0)
+  profile.lineTo(b.east-6,0)
+  profile.quadraticCurveTo((b.west+b.east)/2,3.1,b.west+6,0)
+  profile.closePath()
+  const geometry=new T.ExtrudeGeometry(profile,{depth:.56,bevelEnabled:false,curveSegments:24})
+  const material=new T.MeshLambertMaterial({color:white})
+  for(const s of sides) {
+    const rib=new T.Mesh(geometry,material)
+    rib.position.z=b.z+s*b.width/2-.28
+    rib.castShadow=rib.receiveShadow=true
+    group.add(rib)
+  }
+}
+
 function waterways(ground:Batch, props:Batch) {
+  const water=new T.MeshStandardMaterial({color:'#2b6f7e',roughness:.22,metalness:.18})
   // Horizontal offsets match the riverX collision test, even at bends.
-  function ribbon(offset:number,width:number,y:number,color:string) {
+  function ribbon(offset:number,width:number,y:number,material:T.Material) {
     const vertices:number[]=[]
     for(let i=1;i<river.length;i++) {
       const [a,b]=river[i-1], [x,z]=river[i]
@@ -62,39 +85,61 @@ function waterways(ground:Batch, props:Batch) {
     const geo=new T.BufferGeometry()
     geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
     geo.computeVertexNormals()
-    const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({color}))
+    const mesh=new T.Mesh(geo,material)
     mesh.receiveShadow=true
     ground.group.add(mesh)
   }
-  ribbon(0,2*halfRiver,.046,'#55a8b4')
+  ribbon(0,2*halfRiver,.046,water)
+  const path=new T.MeshLambertMaterial({color:blue}), curb=new T.MeshLambertMaterial({color:stone})
   for(const s of sides) {
-    ribbon(s*(halfRiver+2.35),3.5,.047,blue)
-    ribbon(s*(halfRiver+.3),.65,.052,stone)
+    ribbon(s*(halfRiver+2.35),3.5,.047,path)
+    ribbon(s*(halfRiver+.3),.65,.052,curb)
+    const bank=(z:number)=>riverX(z)+s*(halfRiver+.32)
+    let start=true
     for(let z=-326;z<325;z+=3) {
-      if(bridges.some(b=>Math.abs(b.z-z-1.5)<b.width/2+1.5)) continue
-      const x=riverX(z)+s*(halfRiver+.32)
-      props.box(x,.54,z,.13,1.05,.13,iron)
-      for(const y of [.46,.98]) props.line(x,z,riverX(z+3)+s*(halfRiver+.32),z+3,y,.055,.055,iron)
+      if(bridges.some(b=>Math.abs(b.z-z-1.5)<b.width/2+1.5)) { start=true; continue }
+      const x=bank(z), next=bank(z+3)
+      if(start) props.box(x,.54,z,.16,1.05,.16,iron)
+      start=false
+      props.box(next,.54,z+3,.16,1.05,.16,iron)
+      const span=Math.hypot(next-x,3), yaw=Math.atan2(-3,next-x)
+      props.line(x,z,next,z+3,.43,.06,.06,iron)
+      // Two sloping links meet at the low point of each hanging chain.
+      for(const t of sides) {
+        const u=.5+t*.25
+        props.box(x+(next-x)*u,.88,z+3*u,Math.hypot(span/2,.24),.075,.075,iron,yaw,t*Math.atan2(.24,span/2))
+      }
     }
   }
   for(const {x,z,w,d} of pools) {
-    ground.box(x,.023,z,w+1.6,.06,d+1.6,stone)
-    ground.box(x,.05,z,w,.02,d,'#4f98a5')
-    for(let i=0;i<92;i++) {
-      const u=x+Math.sin(i*7.3)*9.5, v=z+Math.cos(i*2.8)*11.5
-      ground.disk(u,.068+i*.0001,v,.55+i%4*.26,.015,.75,i%3?'#548d55':'#8eb557')
-      if(i%9===0) ground.add('rock',u,.15,v,.29,.21,.3,'#ffd2c9')
+    const pool=new T.Mesh(new T.PlaneGeometry(w,d),water)
+    pool.rotation.x=-Math.PI/2
+    pool.position.set(x,.065,z)
+    pool.receiveShadow=true
+    ground.group.add(pool)
+    for(const s of sides) {
+      ground.box(x+s*(w/2+.4),.06,z,.8,.12,d+1.6,stone)
+      ground.box(x,.06,z+s*(d/2+.4),w,.12,.8,stone)
+    }
+    for(let i=0;i<10;i++) {
+      const cx=x+(w/2-1.6)*Math.sin(i*2.4+x), cz=z+(d/2-1.6)*Math.cos(i*1.8)
+      for(let j=0;j<6+i%4;j++) {
+        const a=j*2.4+i, r=.39*Math.sqrt(j), size=.24+.16*Math.cos(a)**2
+        ground.add('round',cx+r*Math.cos(a),.08+j*.001,cz+r*Math.sin(a),size,.018,size*.81,
+          ['#547e49','#739954','#85a761'][(i+j)%3],a)
+      }
     }
   }
   for(const b of bridges) {
     const {west,east,z,width,arch}=b
     const count=arch?24:Math.ceil((east-west)/3)
+    if(arch) archRibs(props.group,b,count)
     const stride=(east-west)/count
     for(let i=0;i<count;i++) {
       const a=west+i*stride,x=a+stride/2,h=deckHeight(b,a),rise=deckHeight(b,a+stride)-h
       const angle=Math.atan2(rise,stride),len=Math.hypot(stride,rise)+.014
       const mid=h+rise/2
-      ground.box(x,mid-.12,z,len,.24,width,arch?stone:asphalt,0,angle)
+      ground.box(x,mid-.12,z,len,.24,width,arch?white:asphalt,0,angle)
       for(const s of sides) {
         const edge=z+s*width/2
         props.box(a,h+.54,edge,.19,1.15,.21,white)
@@ -127,11 +172,89 @@ function plaza(g:Batch,p:Batch,cx:number,flowers:boolean) {
   }
 }
 
+function eastPlaza(g:Batch,p:Batch) {
+  g.box(89.5,.018,0,111,.012,58,'#d3d4d0')
+  const gold='#be8c3e'
+  for(const s of sides) {
+    for(const offset of [15,23]) g.box(89.5,.028,s*offset,111,.005,.36,'#acaea9')
+    for(const x of [43,121]) {
+      const z=s*18
+      p.disk(x,.32,z,.84,.64,.84,gold)
+      p.disk(x,5.6,z,.23,11,.23,gold)
+      p.disk(x,8.3,z,.44,.44,.44,gold)
+      p.add('crown',x,11.28,z,.36,.78,.36,'#ffdfa0')
+      for(let i=0;i<6;i++) {
+        const a=tau*i/6
+        for(const [r,y,len,angle] of [[.32,8.96,1.44,1.11],[1,9.85,1.02,.5]]) {
+          p.box(x+r*Math.cos(a),y,z-r*Math.sin(a),len,.12,.13,gold,a,angle)
+        }
+        p.add('crown',x+1.47*Math.cos(a),10.15,z-1.47*Math.sin(a),.63,.27,.27,'#ffdc8b',a,.45)
+      }
+    }
+  }
+}
+
+function gateDrive(g:Batch) {
+  const {x,z}=buildings.find(b=>b.id==='G1')!
+  // The central planted islands, guard booths and barriers belong to the gate GLB.
+  const west=375, east=464
+  g.box((west+east)/2,.019,z,east-west,.01,32,asphalt)
+  for(const s of sides) {
+    g.box((west+east)/2,.009,z+s*19,east-west,.01,6,paving)
+    g.box(x+11,.032,z+s*9.8,.32,.012,7.6,white)
+    for(let u=west+4;u<east;u+=6) {
+      if(Math.abs(u-x)<11) continue
+      g.box(u,.032,z+s*9.8,3,.012,.15,white)
+    }
+    // Outbound traffic keeps to the south, inbound to the north.
+    for(const u of [402,452]) {
+      const v=z+s*11.7
+      g.box(u,.032,v,3.5,.01,.22,white)
+      for(const t of sides) g.line(u+s*1.75,v,u+s*.36,v+t*.8,.032,.24,.01,white)
+    }
+    for(let u=west;u<east;u++) {
+      g.box(u+.5,.095,z+s*16,1,.19,.28,u%2?'#edb839':'#282d31')
+    }
+    g.box((west+east)/2,.032,z+s*15.55,east-west,.01,.14,white)
+  }
+}
+
+function windTurbine() {
+  const turbine=new T.Group()
+  turbine.position.set(-320,0,-165)
+  turbine.rotation.y=.65
+  const paint=new T.MeshLambertMaterial({color:'#fafcff'})
+  const tower=new T.Mesh(new T.CylinderGeometry(.88,1.85,58,12),paint)
+  tower.position.y=29
+  const nacelle=new T.Mesh(new T.BoxGeometry(3.2,3.1,7),paint)
+  nacelle.position.set(0,58,-.5)
+  const rotor=new T.Mesh(new T.SphereGeometry(1.85,10,6),paint)
+  rotor.name='wind_rotor'
+  rotor.position.set(0,58,3.7)
+  const outline=new T.Shape()
+  outline.moveTo(-.5,0)
+  outline.lineTo(-1.35,5)
+  outline.lineTo(.25,23)
+  outline.lineTo(.68,23)
+  outline.lineTo(1,6)
+  outline.lineTo(.5,0)
+  const blade=new T.ExtrudeGeometry(outline,{depth:.34,bevelEnabled:false})
+  for(let i=0;i<3;i++) {
+    const wing=new T.Mesh(blade,paint)
+    wing.rotation.z=tau*i/3
+    rotor.add(wing)
+  }
+  turbine.add(tower,nacelle,rotor)
+  return turbine
+}
+
 export function landscape() {
   const g=new Batch(),p=new Batch()
   const [south,axis,west,north,power,drive]=roads
   const left=west.east_m!, right=307, top=-north.north_m!, bottom=-south.north_m!
+  g.box(0,-.67,0,4800,.1,4800,'#b2c6a1')
   g.box(0,-.55,0,960,1.1,720,'#91b574')
+  p.group.add(windTurbine())
   function road(name:string,x:number,z:number,w:number,d:number) {
     const horizontal=w>d
     const length=Math.max(w,d), width=Math.min(w,d)
@@ -157,11 +280,12 @@ export function landscape() {
   road('尚电环路（西）',left,0,west.width_m_est,bottom-top)
   road('尚电环路（东）',right,0,10,bottom-top)
   for(const r of [north,south]) road(r.name,(left+right)/2,-r.north_m!,right-left+10,r.width_m_est)
-  road('电力大道',299,-power.north_m!,346,power.width_m_est)
+  road('电力大道',260,-power.north_m!,230,power.width_m_est)
   road('动力大道',-74,-drive.north_m!,148,drive.width_m_est)
   road('',-199.8,265,9,174)
   road('',167,-48.6,280,15)
-  g.box(420,.014,-8.1,90,.006,54,paving)
+  gateDrive(g)
+  eastPlaza(g,p)
   g.box(0,.006,0,86,.01,82,paving)
   g.box(-97.2,.011,207,15,.011,51,paving)
   g.box(-104,.012,99,18,.01,144,paving)
@@ -174,12 +298,24 @@ export function landscape() {
   for(let z=184;z<=232;z+=2) g.box(-97.2,.019,z,15,.004,.035,'#a1a49d')
   plaza(g,p,route[1].x,false)
   plaza(g,p,route[3].x,true)
+  for(const s of sides) {
+    const {x,z}=route[3]
+    for(const offset of [3,5,7]) {
+      p.disk(x+s*offset,.36,z-6.4,.26,.72,.26,iron)
+      p.disk(x+s*offset,.57,z-6.4,.27,.08,.27,stone)
+    }
+    for(const dz of [7,12]) {
+      p.box(x+s*8.5,.43,z-dz,.36,.86,.36,iron)
+      p.box(x+s*8.5,.91,z-dz,.39,.32,.39,'#ffce7a')
+      p.box(x+s*8.5,1.1,z-dz,.45,.08,.45,iron)
+    }
+  }
   waterways(g,p)
   g.group.add(track())
 
   let index=0
-  function plant(x:number,z:number,lamp=false) {
-    if(Math.abs(x-riverX(z))<19 || buildings.some(b=>Math.abs(x-b.x)<b.w/2+2 && Math.abs(z-b.z)<b.d/2+2)) return
+  function plant(x:number,z:number,lamp=false,clearance=2) {
+    if(Math.abs(x-riverX(z))<19 || buildings.some(b=>Math.abs(x-b.x)<b.w/2+clearance && Math.abs(z-b.z)<b.d/2+clearance)) return
     if(x>-39 && x<14 && z>30 && z<184) return
     if(route.slice(1).some((b,i)=>{
       const a=route[i]
@@ -211,7 +347,8 @@ export function landscape() {
     for(let i=0;i<32;i++) {
       for(const x of [left+s*9,right+s*9]) plant(x,-163+i*10.5,i%5===1)
     }
-    for(let i=0;i<7;i++) plant(-97.2+s*6.5,188+i*6,i%4===2)
+    // Only 8.1 m from the centreline to the dorm facades. Keep the trunks clear.
+    for(let i=0;i<7;i++) plant(-97.2+s*7.7,188+i*6,i%4===2,.3)
     for(let i=0;i<9;i++) plant(-104+s*7,65+i*9,i%4===0)
   }
   return [g.finish('路网与冬涟河',false),p.finish('绿化、灯具与护栏')]

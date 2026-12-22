@@ -21,7 +21,7 @@ export class Player {
     Object.assign(this, new Player(), {x,z,y:Math.max(y,ground),yaw,pitch,grounded:y<=ground})
   }
 
-  step(input: Input, dt: number) {
+  step(input: Input, dt: number, stopOnArrival=false) {
     if (!Number.isFinite(dt) || dt<=0) return
     const f = Number(input.forward || 0), r = Number(input.right || 0)
     const speed = (input.run ? 3.2 : 1.35)/Math.max(1,Math.hypot(f,r))
@@ -51,7 +51,9 @@ export class Player {
         this.distance += Math.hypot(this.x-x,this.z-z)
         if (this.distance>0) this.elapsed += t
         this.arrived ||= this.x>=-30.4 && this.x<=-26.2 && Math.abs(this.z-97.2)<=4
+        if(stopOnArrival && this.arrived) return (i+1)*t
       }
     }
+    return dt
   }
 }

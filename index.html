@@ -15,12 +15,21 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 5 18h9l-1 12 14-17H17Z"/></svg>
         <strong>上电<span>·</span>临港漫游</strong>
       </div>
+      <nav class="panel" aria-label="游戏模式">
+        <button id="roam" aria-pressed="true">自由漫游</button>
+        <button id="rush" aria-pressed="false">赶早八挑战</button>
+      </nav>
       <div class="panel actions">
-        <button id="guide" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 10 21 3l-7 18-3-8Z"/></svg>路线</button>
+        <button id="guide" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 21 3l-7 18-3-8Z"/></svg>提示路线</button>
         <button id="blind" aria-pressed="false">盲测<kbd>H</kbd></button>
         <button id="reset">复位<kbd>R</kbd></button>
       </div>
     </header>
+    <section class="panel" id="countdown" hidden aria-label="赶早八挑战">
+      <span>早八倒计时</span><strong id="clock" role="timer">01:25.0</strong>
+      <b>A2 · 二号公共教学楼</b>
+      <span id="ready">开始移动即计时</span>
+    </section>
     <section class="panel" id="trip" aria-label="主路线进度">
       <b id="goal">前往 A2 · 二号公共教学楼</b>
       <output id="meters">0.0 m</output><output id="time">00:00</output>
@@ -38,6 +47,20 @@
       <div id="help"></div>
     </footer>
   </main>
+  <dialog id="result" aria-labelledby="verdict">
+    <div class="destination">赶早八挑战 · A2 二号公共教学楼</div>
+    <h1 id="verdict"></h1>
+    <dl>
+      <dt>本次用时</dt><dd id="score"></dd>
+      <dt>本地最佳</dt><dd id="best"></dd>
+      <dt>路线提示</dt><dd id="assisted"></dd>
+    </dl>
+    <p>实测参考　步行 160 秒 · 全力跑 67 秒</p>
+    <div class="choices">
+      <button id="retry" autofocus>再来一局</button>
+      <button id="leave">返回自由漫游</button>
+    </div>
+  </dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

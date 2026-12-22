@@ -2,6 +2,42 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Player } from '../src/player.ts'
+import { Rush } from '../src/rush.ts'
+
+test('rush waits for movement, then counts idle time against 85 seconds', () => {
+  const rush = new Rush()
+  rush.start()
+  rush.advance(10, false, false)
+  assert.equal(rush.started, false)
+  assert.equal(rush.remainingSec, 85)
+  rush.advance(2, true, false)
+  rush.advance(83, false, false)
+  assert.equal(rush.finished, true)
+  assert.equal(rush.won, false)
+  assert.equal(rush.remainingSec, 0)
+  assert.equal(rush.bestSec, null)
+})
+test('rush settles once, carries the fastest success across retries and stops on timeout', () => {
+  const rush = new Rush()
+  rush.start({autoStart:true,withGuide:true})
+  rush.advance(4, false, false)
+  rush.advance(63, true, true)
+  rush.advance(25, false, false)
+  assert.equal(rush.won, true)
+  assert.equal(rush.elapsedSec, 67)
+  assert.equal(rush.bestSec, 67)
+  assert.equal(rush.usedGuide, true)
+  rush.start({limitSec:1})
+  assert.equal(rush.usedGuide, false)
+  rush.advance(2, true, true)
+  assert.equal(rush.elapsedSec, 1)
+  assert.equal(rush.won, false)
+  assert.equal(rush.bestSec, 67)
+  rush.start()
+  rush.advance(70, true, true)
+  assert.equal(rush.won, true)
+  assert.equal(rush.bestSec, 67)
+})
 const data = readFileSync('public/data/campus_layout.json')
 const layout = JSON.parse(data)
 test('32 archived entries and safe start, 1.35 m/s north', () => {

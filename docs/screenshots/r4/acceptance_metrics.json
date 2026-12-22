@@ -1,0 +1,131 @@
+{
+  "init": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "methods": [
+      "waitUntilReady",
+      "setFixedCamera",
+      "setCameraMode",
+      "teleportPlayer",
+      "resetPlayer",
+      "stepMovement",
+      "getPlayerState",
+      "getPerformanceStats",
+      "startRushMode",
+      "stopRushMode",
+      "getRushState"
+    ],
+    "perf": {
+      "drawCalls": 63,
+      "triangles": 285478,
+      "fps": 110.47665062923112,
+      "lastFrameMs": 5.599999999999909,
+      "avgFrameMs": 9.051686436042342
+    },
+    "browser": "Microsoft Edge 159.0.4402.78",
+    "resolution": "1920x1080"
+  },
+  "traversal": {
+    "trips": [
+      {
+        "round": 1,
+        "outbound": {
+          "ok": true,
+          "steps": 3050,
+          "dist": 205.9,
+          "climbedStep": false,
+          "stuck": 0
+        },
+        "inbound": {
+          "ok": true,
+          "steps": 3133,
+          "dist": 211.5,
+          "climbedStep": false,
+          "stuck": 0
+        }
+      },
+      {
+        "round": 2,
+        "outbound": {
+          "ok": true,
+          "steps": 1280,
+          "dist": 204.8,
+          "climbedStep": false,
+          "stuck": 0
+        },
+        "inbound": {
+          "ok": true,
+          "steps": 1322,
+          "dist": 211.5,
+          "climbedStep": false,
+          "stuck": 0
+        }
+      },
+      {
+        "round": 3,
+        "outbound": {
+          "ok": true,
+          "steps": 1280,
+          "dist": 204.8,
+          "climbedStep": false,
+          "stuck": 0
+        },
+        "inbound": {
+          "ok": true,
+          "steps": 3133,
+          "dist": 211.5,
+          "climbedStep": false,
+          "stuck": 0
+        }
+      }
+    ],
+    "minY": 0,
+    "maxY": 0.28,
+    "fellThrough": false,
+    "totalStuck": 0,
+    "wallSlideOk": false,
+    "resetOk": true
+  },
+  "rush": {
+    "supported": true,
+    "startState": {
+      "active": true,
+      "started": true,
+      "finished": false,
+      "won": false,
+      "elapsedSec": 0,
+      "remainingSec": 85,
+      "limitSec": 85,
+      "bestSec": null
+    },
+    "winState": {
+      "active": true,
+      "started": true,
+      "finished": true,
+      "won": true,
+      "elapsedSec": 64.33333333333182,
+      "remainingSec": 20.666666666668178,
+      "limitSec": 85,
+      "bestSec": 64.33333333333182
+    }
+  },
+  "performance": {
+    "durationSec": 60,
+    "samples": 10801,
+    "pctUnder33_3ms": 100,
+    "avgMs": 5.56,
+    "p50Ms": 5.6,
+    "p95Ms": 5.9,
+    "p99Ms": 6.1,
+    "maxMs": 7.8,
+    "renderer": {
+      "drawCalls": 43,
+      "triangles": 221060,
+      "fps": 180.15410291645733,
+      "lastFrameMs": 5.5,
+      "avgFrameMs": 5.550803361185334
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": []
+}
