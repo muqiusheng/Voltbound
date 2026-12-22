@@ -1,5 +1,5 @@
-const tiles=['#a44232','#b24b37','#a94432','#b14b36','#a74433','#a64130']
-const black='#24282a', wood='#c4834e', silver='#d6d8d7'
+const tiles=['#9B4432','#a14634','#973f30','#9B4432','#a44834','#943f30']
+const black='#22252A', wood='#c4834e', silver='#C6C9C9'
 
 // Trace each elevation from the viewer's left. The west fold is also the
 // peak of the glazed opening, so its two sides share the same glass vertex.
@@ -28,6 +28,7 @@ export function activity(m) {
       if(r && !windows) for(const a of [u,v]) f.box(a,bottom(a),0,.022,top(a)-bottom(a),.025,brick)
     }
     if(left || right) {
+      for(let j=0;j<4;j++) f.box(len/2,0,-2+j*.5,len,.15*(j+1),.51,'#c5c4c0')
       const p=(u,y)=>f.pos(u,y,.47)
       m.panel([p(0,0),p(len,0),left?p(0,left):p(len,right)],'#36515d','glass')
       for(let u=1;u<len;u+=1.55) f.box(u,0,.28,.12,bottom(u),.23,black)
@@ -63,6 +64,18 @@ export function activity(m) {
       elevation(a,b,height,a[0]===-24.3?8:0,b[0]===-24.3?8:0,window)
     }
   }
+  const side=m.facade(Math.atan2(18-24.3,13),-19,18)
+  for(let i=0;i<4;i++) {
+    const u=i*3.5,v=u+3.5
+    side.box(u,0,-.12,.12,4.4-i*1.1,.16,black)
+    const points=[side.pos(u,0,-.08),side.pos(v,0,-.08)]
+    if(i<3) points.push(side.pos(v,3.3-i*1.1,-.08))
+    m.panel([...points,side.pos(u,4.4-i*1.1,-.08)],'#344952','glass')
+  }
+  m.box(...side.pos(7,2.2,-.12),Math.hypot(14,4.4),.14,.18,black,Math.atan2(-6.3,13),0,-Math.atan2(4.4,14))
+  m.box(10,13.6,-4,12,6.6,18,'#35373b')
+  for(const t of [-1,1]) for(let i=0;i<12;i++)
+    m.box(10+t*6,13.6,-12.25+i*1.5,.52,6.8,.27,'#515256')
   m.box(3,(high(3)+low(3))/2,0,.09,high(3)-low(3),48.6,'#a5a9a9')
   for(const [x,z] of [[-12,-12],[-12,0],[-12,12]]) {
     const roll=-Math.atan(.115)

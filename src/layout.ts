@@ -1,4 +1,4 @@
-import layout from '../references/round1/derived/campus_layout_v1.json' with { type: 'json' }
+import layout from '../public/data/campus_layout.json' with { type: 'json' }
 export const buildings = layout.buildings.map(b => ({
   id:b.id, name:b.name, x:b.center.threejs_x, z:b.center.threejs_z,
   w:b.footprint_m.width_ew, d:b.footprint_m.depth_ns, h:b.height_m_est
@@ -58,5 +58,4 @@ export function deckHeight(b:Bridge,x:number) {
 }
 export const supports = [-26,-1].flatMap(x=>[122,134].map(z=>({x,z})))
 export const towers = [-1,1]
-export const steps = [0,1,2].map(i=>({x:-25.9-i,h:[.14,.28,.42][i],w:1}))
 export const fence = {x:468,z:348}

@@ -1,11 +1,11 @@
-const ivory='#dbcbb6', reveal='#ae9b85', bronze='#574b41', glass='#527086'
+const ivory='#B8AF9F', reveal='#ae9b85', bronze='#3E3834', glass='#527086'
 const sides=[-1,1]
 export function library(m,{w,d}) {
   const box=m.box.bind(m)
   // The recessed lobby sits behind both podium wings. No slab across the light well.
   box(0,3.85,0,58,7.7,27,bronze)
   for(const s of sides) {
-    box(0,3.85,s*22.55,w-1.5,7.7,18.2,'#433e3d')
+    box(0,3.85,s*22.55,w-1.5,7.7,18.2,'#3A332E')
     box(0,7.85,s*22.45,w,.3,19.9,'#756b63')
     box(0,7.85,s*6.25,62,.3,12.5,'#756b63')
   }
@@ -37,35 +37,39 @@ export function library(m,{w,d}) {
     for(let i=0;i<=count;i++) f.box(u-width/2+i*step,12,.04,.33,28,.49,ivory)
     for(let j=0;j<=8;j++) f.box(u,Math.min(39.47,12+3.5*j-.08),0,width+.32,.53,.57,ivory)
   }
-  function podium(f,len,open) {
+  function podium(f,len,open,level=1.12) {
     const span=len/2-open
     for(const s of sides) {
       const u=s*(open+span/2)
-      f.box(u,0,.66,span,7.7,.25,'#373436')
+      f.box(u,0,.66,span,7.7,.25,'#3A332E')
       for(let i=0;i<Math.floor(span/.48);i++)
-        f.box(s*(open+.24+.48*i),.22,.12,.21,7.42,.6,'#65584f')
-      for(let j=0;j<15;j++) f.box(u,.2+j*.52,0,span,.14,.29,'#716258')
+        f.box(s*(open+.24+.48*i),.22,.12,.21,7.42,.6,'#3A332E')
+      for(let j=0;j<15;j++) f.box(u,.2+j*.52,0,span,.14,.29,'#3A332E')
     }
     f.box(0,.12,7.2,2*open,7.48,.45,'#294353','glass')
     for(let i=1-open;i<open;i++) f.box(i,.16,7.04,.08,7.42,.2,'#8d9896')
     for(const y of [1.15,4.2,6.85]) f.box(0,y,7,2*open,.14,.25,'#9ea5a3')
     for(const i of [-1,0,1]) {
-      f.part('doors',i*2.55,1.12,6.94,'#456478',1,1,1,'glass')
-      f.part('jambs',i*2.55,1.12,6.87,'#c2c7bf')
+      f.part('doors',i*2.55,level,6.94,'#456478',1,1,1,'glass')
+      f.part('jambs',i*2.55,level,6.87,'#c2c7bf')
     }
   }
   for(const s of sides) {
     const f=m.facade(s*Math.PI/2,s*28,0)
     const base=m.facade(s*Math.PI/2,s*w/2,0)
-    podium(base,d,13)
-    for(let i=0;i<8;i++) {
-      base.box(0,0,i*.66,23.8-i*.37,(i+1)*.14,.66,s===1?'#bababa':'#ac604b')
-      base.box(0,.14*(i+1)-.05,i*.66-.0,23.8-i*.37,.05,.09,'#dadad4')
+    const east=s===1,count=east?5:8,run=5.28/count
+    podium(base,d,13,count*.14)
+    for(let i=0;i<count;i++) {
+      base.box(0,0,i*run,23.8-i*.37,(i+1)*.14,run,east?'#c4c4c0':'#ac604b')
+      base.box(0,.14*(i+1)-.05,i*run,23.8-i*.37,.05,.09,'#dadad4')
     }
-    base.box(0,0,5.28,25,1.12,2.1,s===1?'#bebbb4':'#a5523f')
+    base.box(0,0,5.28,25,count*.14,2.1,east?'#bebbb4':'#a5523f')
     for(const t of sides) {
-      base.box(12*t,0,1.9,1.64,1.3,5.2,'#aaa49a')
-      base.box(12*t,1.3,2.1,1.44,.44,4.8,'#577141')
+      if(east) base.box(10*t,0,3.2,1.6,7.7,1.6,'#716b62')
+      else {
+        base.box(12*t,0,1.9,1.64,1.3,5.2,'#aaa49a')
+        base.box(12*t,1.3,2.1,1.44,.44,4.8,'#577141')
+      }
       const u=t*20.25
       grid(f,u,13.1,4)
       // Open top row, with a second line of piers and no opaque backing.
@@ -95,7 +99,8 @@ export function library(m,{w,d}) {
     f.box(0,36.4,1.49,26.94,3.6,1.95,'#7193aa','glass')
     for(let i=-12;i<=12;i++) f.box(i*1.05,36.4,1.4,.07,3.59,.13,'#394c58')
     f.box(0,39.83,1.28,27,.17,.46,'#bbbdaf')
-    f.sign('crown',0,39.95,1.22,18.8,2.24)
+    f.sign('seal',-9.9,39.95,1.22,2.64,2.64,'#F5FAFF')
+    f.sign('crown',1.68,40.15,1.22,18.8,2.24,'#F5FAFF')
     const side=m.facade(s===1?0:Math.PI,0,s*27)
     for(const t of sides) grid(side,t*15.63,24.3,7)
     side.box(0,12,.42,6.74,27.94,.32,'#426780','glass')

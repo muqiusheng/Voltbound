@@ -80,9 +80,10 @@ export function gate(m,{w,x}) {
     const z=19*s
     // Independent porticoes. No roof, cross beam or fascia spans either lane.
     for(const t of sides) m.part('columns',-1.75,0,z+t*1.65,stone)
-    m.box(0,7.925,z,w,1.15,5,stone)
-    m.box(0,7.44,z,w-.12,.18,5.04,joint)
-    for(let j=0;j<7;j++) m.box(-12.25+3.5*j,7.18,z,1.03,.34,4.46,stone)
+    for(const t of sides) for(let i=1;i<=3;i++) m.box(-12.25-i*3.5,3.675,z+t*1.65,1.05,7.35,1.28,stone)
+    m.box(-5.25,7.925,z,w+10.5,1.15,5,stone)
+    m.box(-5.25,7.44,z,w+10.38,.18,5.04,joint)
+    for(let j=-3;j<7;j++) m.box(-12.25+3.5*j,7.18,z,1.03,.34,4.46,stone)
     const end=m.facade(east,w/2,z)
     end.box(0,0,0,5,.74,3.67,'#aaa599')
     end.box(0,.74,1.08,4.75,6.62,.31,'#655f58')

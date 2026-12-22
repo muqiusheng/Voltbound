@@ -1,5 +1,7 @@
 {
   "models": {
+    "D2": "D2_gym.glb",
+    "AIR_DOME": "AIR_DOME_gym.glb",
     "A0": "A0_tuwen_center.glb",
     "G1": "G1_gate_1.glb",
     "A1": "A1_teaching_1.glb",

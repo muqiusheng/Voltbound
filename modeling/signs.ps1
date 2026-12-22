@@ -32,3 +32,21 @@ foreach ($entry in $definitions) {
   $g.Dispose()
   $bmp.Dispose()
 }
+
+# The archived job fair notice contains the circular seal centred at (199,216).
+$source = [Drawing.Bitmap]::new((Resolve-Path 'references/round1/images/ref1_embedded_1.jpg').Path)
+$seal = [Drawing.Bitmap]::new(80,80)
+for ($y=0; $y -lt 80; $y++) {
+  for ($x=0; $x -lt 80; $x++) {
+    if (($x-39.5)*($x-39.5)+($y-39.5)*($y-39.5) -gt 1600) { continue }
+    $pixel = $source.GetPixel($x+159,$y+176)
+    $alpha = [Math]::Min(255,[Math]::Max(0,(245-[int]$pixel.G)*3))
+    $seal.SetPixel($x,$y,[Drawing.Color]::FromArgb($alpha,255,255,255))
+  }
+}
+$out = [IO.MemoryStream]::new()
+$seal.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+[Convert]::ToBase64String($out.ToArray())
+$out.Dispose()
+$seal.Dispose()
+$source.Dispose()

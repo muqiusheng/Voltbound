@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { blocked, floorAt, solids } from '../src/colliders.ts'
+import { buildings } from '../src/layout.ts'
 import { Player } from '../src/player.ts'
 import { Rush } from '../src/rush.ts'
 
@@ -40,16 +42,18 @@ test('rush settles once, carries the fastest success across retries and stops on
 })
 const data = readFileSync('public/data/campus_layout.json')
 const layout = JSON.parse(data)
-test('32 archived entries and safe start, 1.35 m/s north', () => {
-  assert.deepEqual(data, readFileSync('references/round1/derived/campus_layout_v1.json'))
-  assert.equal(layout.buildings.length, 32)
+test('34 current entries and safe start, 1.35 m/s north', () => {
+  assert.equal(buildings.length,34)
+  assert.equal(new Set(buildings.map(b=>b.id)).size,34)
+  for(const id of ['AIR_DOME','G2']) assert.ok(buildings.some(b=>b.id===id))
+  assert.deepEqual(JSON.parse(readFileSync('public/data/colliders.json')),JSON.parse(JSON.stringify(solids)))
   const p = new Player()
   p.step({forward:1}, 10)
   assert.ok(Math.abs(p.z - 202.5) < 1e-6)
   assert.equal(p.x, -97.2)
   assert.equal(p.y, 0)
 })
-test('walk and run the surveyed route through the covered arcade onto A2 steps', () => {
+test('walk and run the surveyed route through the covered arcade to the level A2 entrance', () => {
   for (const run of [false, true]) for (const startZ of [216,221.4]) {
     const p = new Player()
     p.z = startZ
@@ -62,16 +66,31 @@ test('walk and run the surveyed route through the covered arcade onto A2 steps',
     console.log({startZ,run,meters:p.distance.toFixed(3),seconds:p.elapsed.toFixed(3),height:p.y})
     assert.ok(p.distance>=210 && p.distance<=225)
     assert.ok(Math.abs(p.elapsed-(run?67:160))<5)
-    assert.equal(p.y,0.42)
+    assert.equal(p.y,0)
+    assert.equal(p.arrived,true)
   }
 })
-test('slide along A2 without crossing it, jump and land, stop at campus fence', () => {
+test('open courts admit a player from the correct side and stop at the opposite wing', () => {
+  for(const [id,side] of Object.entries({A2:1,A3:-1,A6:1,C1:1,C2:-1,C8:1,C9:-1,B3:-1})) {
+    const {x,z,w,d}=buildings.find(b=>b.id===id)
+    for(let i=0;i<=w/2+2;i+=.25) {
+      assert.equal(blocked(x+side*i,z,0),false,id+' at '+i)
+      assert.equal(floorAt(x+side*i,z),0,id)
+    }
+    assert.ok(blocked(x-side*(w/2-4),z,0),id)
+    for(const s of [-1,1]) assert.ok(blocked(x,z+s*(d/2-4),0),id)
+  }
+  for(let z=70;z<=140;z+=.25) assert.equal(blocked(-13.5,z,0),false)
+})
+test('slide along A2 south wing, round its corner, jump and land, stop at campus fence', () => {
   const p = new Player()
   p.teleport(-25,0,120)
   p.step({forward:1,right:-1,run:true,jump:true},.3)
   assert.ok(p.y>0)
-  p.step({forward:1,right:-1,run:true},6)
-  assert.ok(p.x>=-28.1 && p.x<-28 && p.z<107 && p.y===0)
+  p.step({forward:1,right:-1,run:true},3)
+  assert.ok(p.x>=-28.1 && p.x<-28 && p.z>111 && p.y===0)
+  p.step({forward:1,right:-1,run:true},3)
+  assert.ok(p.x<-30 && p.z<107 && p.y===0)
   p.teleport(-430,0,0)
   p.step({right:-1,run:true},30)
   assert.ok(p.x>=-480 && p.x<-440)

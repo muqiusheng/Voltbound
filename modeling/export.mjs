@@ -8,7 +8,12 @@ import {canteen} from './canteen.mjs'
 import {activity} from './activity.mjs'
 import {tech} from './tech.mjs'
 
+import {gym} from './gym.mjs'
+import {airdome} from './airdome.mjs'
+
 const recipes={
+  D2:['gym',gym],
+  AIR_DOME:['gym',airdome],
   A0:['tuwen_center',library],
   G1:['gate_1',gate],
   A1:['teaching_1',teaching],
@@ -22,8 +27,7 @@ const recipes={
 }
 const labels={
   crown:'上海电力大学',library:'图文信息中心',gate:'上海电力大学',motto:'务实致用  明理致远',
-  A1:'A1',A2:'A2',A3:'A3',lobby:'A2 二号公共教学楼',
-  C1:'C1 一号学生公寓',C2:'C2 二号学生公寓',C10:'C10 一号食堂'
+  A1:'①',C1:'一号学生公寓',C2:'二号学生公寓',C10:'第一食堂'
 }
 const {buildings}=JSON.parse(readFileSync('public/data/campus_layout.json'))
 const only=process.argv[2]
@@ -44,6 +48,10 @@ for(const [id,[slug,build]] of Object.entries(recipes)) {
   total+=triangles
   writeFileSync('public/models/'+name,glb)
   console.log(name,glb.length,'bytes',triangles,'triangles',Math.round(performance.now()-t),'ms')
+}
+if(!only) {
+  const {solids}=await import('../src/colliders.ts')
+  writeFileSync('public/data/colliders.json','[\n  '+solids.map(c=>JSON.stringify(c)).join(',\n  ')+'\n]\n')
 }
 if(!only) writeFileSync('public/models/manifest.json',JSON.stringify({models},null,2)+'\n')
 console.log('Total triangles',total)

@@ -28,7 +28,7 @@ export function prepareSigns(labels) {
   const data = Buffer.from(JSON.stringify(defs)).toString('base64')
   const lines = execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',
     'modeling/signs.ps1',data],{encoding:'ascii'}).trim().split(/\r?\n/)
-  Object.keys(labels).forEach((key,i)=>signs.set(key,Buffer.from(lines[i],'base64')))
+  ;[...Object.keys(labels),'seal'].forEach((key,i)=>signs.set(key,Buffer.from(lines[i],'base64')))
 }
 
 const paints = new Map()
@@ -123,6 +123,7 @@ export class Model {
         pbr.baseColorFactor=[1,1,1,.64]
         mat.alphaMode='BLEND'
       }
+      if(name==='seal'||name==='crown') mat.emissiveFactor=[.77,.89,1]
       if(name==='warm') mat.emissiveFactor=[.32,.18,.045]
       if(uv.length) {
         attributes.TEXCOORD_0=attr(uv,'VEC2')

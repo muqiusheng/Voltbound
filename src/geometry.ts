@@ -33,16 +33,19 @@ export class Batch {
   }
   sign(text:string,x:number,y:number,z:number,w:number,h:number,angle=0,bg='#24535c',ink='#fff8de') {
     const canvas=document.createElement('canvas')
-    canvas.width=1024
-    canvas.height=Math.round(1024*h/w)
+    const vertical=h>w
+    canvas.width=vertical?Math.round(1024*w/h):1024
+    canvas.height=vertical?1024:Math.round(1024*h/w)
     const ctx=canvas.getContext('2d')!
     ctx.fillStyle=bg
     ctx.fillRect(0,0,canvas.width,canvas.height)
     ctx.fillStyle=ink
-    ctx.font='bold '+Math.round(canvas.height*.68)+'px "Microsoft YaHei",sans-serif'
+    const pitch=vertical?canvas.height/(text.length+1):canvas.height
+    ctx.font='bold '+Math.round(pitch*(vertical?.86:.68))+'px "Microsoft YaHei",sans-serif'
     ctx.textAlign='center'
     ctx.textBaseline='middle'
-    ctx.fillText(text,512,canvas.height*.54,960)
+    if(vertical) Array.from(text).forEach((c,i)=>ctx.fillText(c,canvas.width/2,(i+1)*pitch,canvas.width*.86))
+    else ctx.fillText(text,512,canvas.height*.54,960)
     const map=new T.CanvasTexture(canvas)
     map.colorSpace=T.SRGBColorSpace
     map.anisotropy=4

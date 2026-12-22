@@ -1,38 +1,61 @@
 import {solar,sides} from './roof.mjs'
 
-const dark='#38424b', metal='#c4cccc', white='#e7e9e2'
-export function canteen(m,{w,d,h}) {
-  // A setback core and floor plates leave a lit perimeter behind the curtain wall.
-  m.box(0,6.3,0,w-9,12.6,d-9,'#3e5059')
-  for(let j=0;j<=3;j++) m.box(0,j*4.2+.16,0,w-1,.32,d-1,'#626d73')
-  for(const s of sides) for(const [f,len,nw] of [
-    [m.facade(s===1?0:Math.PI,0,s*d/2),w,1],
-    [m.facade(s*Math.PI/2,s*w/2,0),d,-1]
-  ]) {
-    f.box(0,12.75,0,len,h-12.75,.58,dark)
+const dark='#464B52', metal='#c4cccc', white='#E4E2DA'
+export function canteen(m,{w,d}) {
+  const a=w/2,b=d/2
+  const outline=[[-a,-b],[-a,b],[a-10,b],[a,-b]]
+  m.panel(outline.map(([x,z])=>[x,12.92,z]),'#686a6c')
+  for(let i=0;i<4;i++) {
+    const [x,z]=outline[i], [X,Z]=outline[(i+1)%4]
+    const len=Math.hypot(X-x,Z-z),f=m.facade(Math.atan2(z-Z,X-x),(x+X)/2,(z+Z)/2)
+    f.box(0,0,.42,len,12.9,.25,dark)
+    f.box(0,12.67,0,len,.83,.63,dark)
     for(let j=0;j<3;j++) {
       const y=j*4.2
-      f.box(0,y,.05,len-.16,.43,.67,dark)
-      f.box(0,y+.43,.46,len-1,3.77,.085,j===1?'#e5b463':'#6492a6',j===1?'warm':'clear')
-      f.box(0,y+3.21,.32,len-.72,.093,.18,dark)
-      if(j!==1) f.box(0,y+.47,4.28,len-8.9,3.62,.28,'#415f70','glass')
-    }
-    const n=Math.round(len/1.63)
-    for(let i=0;i<=n;i++) {
-      const heavy=i%4===0 || i===n
-      f.box((i/n-.5)*(len-.54),0,heavy?0:.28,heavy?.46:.093,12.75,heavy?.68:.24,dark)
-    }
-    if(s===-1) {
-      const u=nw*(len/2-7.9)
-      f.box(u,3.55,0,14.4,1.95,.54,'#23313c')
-      f.sign('C10',u,3.73,-.026,12.86,1.59,'#ffefce')
-      for(const t of sides) {
-        f.part('doors',u+t*1.33,.32,.24,'#58798d',1,1.1,1,'glass')
-        f.part('jambs',u+t*1.33,.32,.17,metal,1,1.1)
+      f.box(0,y,0,len,.47,.68,dark)
+      if(i===0 && j===2) {
+        f.box(-len/3,y,0,len/3,4.27,.58,'#696b6d')
+        for(let k=0;k<9;k++) {
+          const u=-len/6+(k+.5)*len/13.5
+          f.box(u,y+.74,.34,1.62,2.8,.12,'#212e36','glass')
+          f.box(u,y+.61,0,1.84,.13,.52,metal)
+          for(const t of sides) f.box(u+t*1.43,y,.02,1.23,4.28,.45,dark)
+        }
+        f.sign('C10',-len/3,9.4,-.08,13.8,2.44,'#202328')
+        continue
       }
+      const r=i===0 && j===1?-2.94:.3
+      f.box(0,y+.47,r,len-.6,3.73,.15,j===1?'#c9a26d':'#4b6471',j===1?'warm':'glass')
+      f.box(0,y+3.15,r-.12,len-.6,.09,.17,dark)
+      const n=Math.ceil(len/1.65)
+      for(let k=0;k<=n;k++) f.box((k/n-.5)*(len-.4),y,r-.18,k%5?.09:.36,4.2,.36,dark)
     }
   }
-  solar(m,w/4,12.92,0,w/2-2.4,d-3)
+  const west=m.facade(-Math.PI/2,-a,0)
+  for(const y of [4,8.18]) west.box(0,y,-3.32,d,.25,3.55,white)
+  west.box(18,0,-4,18,8.45,4.3,dark)
+  west.box(18,4.39,-4.07,15.7,3.35,.11,'#536872','glass')
+  west.box(18,4.13,-5.7,16,.26,1.7,white)
+  west.box(18,4.39,-5.65,16,1.03,.1,'#96b2b8','clear')
+  for(let i=0;i<=8;i++) west.box(10+2*i,4.4,-5.7,.07,1.1,.14,metal)
+  west.box(18,5.45,-5.7,16,.07,.15,metal)
+  function stairs(f,u,r,y,n,dir) {
+    const run=.48*n, rise=.175*n
+    for(let j=0;j<n;j++) {
+      const p=u+dir*(j+.5)*.48
+      f.box(p,y+j*.175-.07,r,.49,.245,2.6,metal)
+      if(j%3===0) for(const t of [.05,2.55]) f.box(p,y+j*.175,r+t,.07,1.1,.07,dark)
+    }
+    for(const t of [.08,2.58]) m.box(...f.pos(u+dir*run/2,y+rise/2+1,r+t),
+      Math.hypot(run,rise),.09,.09,dark,f===west?-Math.PI/2:0,0,dir*Math.atan2(rise,run))
+  }
+  stairs(west,-26,-3.1,0,24,1)
+  const south=m.facade(0,0,b)
+  stairs(south,-a+3,-5.4,0,12,1)
+  south.box(-a+10,1.86,-5.4,3,.24,5.4,metal)
+  stairs(south,-a+8.76,-2.7,2.1,12,-1)
+  south.box(-a+1,3.98,-2.7,4,.22,2.7,white)
+  solar(m,(a-10)/2,12.92,0,a-11,d-3)
   // Two exhaust trunks with elbow outlets and pairs of packaged condenser units.
   for(const x of [-18.9,-6.8]) {
     m.box(x,13.46,0,1.35,1.06,48,metal)
