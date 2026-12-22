@@ -1,4 +1,4 @@
-import { Group } from 'three'
+import { Group, Mesh } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { blockModel } from './buildings.ts'
 import { buildings } from './layout.ts'
@@ -20,7 +20,12 @@ export async function loadBuildings(parent: Group) {
     if (file) {
       try {
         model = (await loader.loadAsync(file.startsWith('/') ? file : '/models/'+file)).scene
-        model.traverse(node => { node.castShadow = node.receiveShadow = true })
+        model.traverse(node => {
+          if (!(node instanceof Mesh)) return
+          // Keep the authored PBR materials, embedded maps and hard edges.
+          if (!node.geometry.hasAttribute('normal')) node.geometry.computeVertexNormals()
+          node.castShadow = node.receiveShadow = true
+        })
       } catch (error) {
         console.warn(b.id, '模型加载失败，使用白模', error)
       }

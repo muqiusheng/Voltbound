@@ -35,7 +35,7 @@ export function blockModel({id,w,d,h}:Building) {
         const a=-len/2+1+i*spacing
         const rib=style==='tech'?'#954836':style==='glass'?dark:wall
         face(a,height/2,-.06,style==='teaching'?.66:.32,height,.12,rib)
-        if(heavy || style==='tower') face(a+spacing*.46,height/2,-.095,.085,height,.06,dark)
+        if(i<count && (heavy || style==='tower')) face(a+spacing*.46,height/2,-.095,.085,height,.06,dark)
       }
       face(0,height-.17,-.06,len,.34,.12,wall)
     }
