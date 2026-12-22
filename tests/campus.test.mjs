@@ -95,7 +95,7 @@ test('slide along A2 south wing, round its corner, jump and land, stop at campus
   p.step({right:-1,run:true},30)
   assert.ok(p.x>=-480 && p.x<-440)
 })
-test('river, mirror pools and bridge railings stop the player; all four decks cross', () => {
+test('river, bays and railings stop the player; the four original decks cross', () => {
   const p = new Player()
   p.teleport(34,0,50)
   p.step({right:1,run:true},30)
@@ -112,4 +112,18 @@ test('river, mirror pools and bridge railings stop the player; all four decks cr
   assert.ok(p.y>1)
   p.step({forward:1,run:true},5)
   assert.ok(p.z>103)
+})
+test('BR_OVERPASS lets the player cross on the lower deck and keeps them inside the rails', () => {
+  const p = new Player()
+  p.teleport(42,0,248)
+  p.step({right:1,run:true},28/3.2)
+  assert.ok(Math.abs(p.x-70)<.01 && p.grounded)
+  assert.equal(p.y,.35)
+  p.step({right:1,run:true},35/3.2)
+  assert.ok(Math.abs(p.x-105)<.01 && p.grounded && p.y===0)
+  for(const sign of [-1,1]) {
+    p.teleport(70,0,248)
+    p.step({forward:sign,run:true},2)
+    assert.ok(Math.abs(p.z-248)>1.8 && Math.abs(p.z-248)<2.4)
+  }
 })

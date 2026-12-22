@@ -1,5 +1,6 @@
 import { wings, collegeLink } from './footprints.ts'
-import { buildings, pools, bridges, deckHeight, riverX, halfRiver, supports, fence, towers } from './layout.ts'
+import { buildings, pools, bridges, deckHeight, riverX, halfRiver, supports, fence, towers,
+  courtFences, gymAnnex, overpass } from './layout.ts'
 
 export type Collider = {id:string,x:number,z:number,w:number,d:number,h:number,base:number}
 export const solids: Collider[]=[]
@@ -90,6 +91,12 @@ for (const b of buildings) {
   }
 }
 for (const p of pools) add('pool',p.x,p.z,p.w,p.d,4)
+add('gymAnnex',gymAnnex.x,gymAnnex.z,gymAnnex.w,gymAnnex.d,gymAnnex.h)
+for(const {id,x1,z1,x2,z2} of courtFences)
+  add(id+'_fence',(x1+x2)/2,(z1+z2)/2,x2-x1||.08,z2-z1||.08,2.8)
+for(const x of [overpass.west+2,overpass.east-2])
+  add('overpassStairs',x,overpass.z+6,3.6,7.2,4.8)
+add('relief',-46,41,10,.6,2.6)
 for (const {x,z} of supports) add('column',x,z,1.15,1.15,5)
 for (const z of [82,105]) add('skywalk',-13.5,z,29.8,12,8.2,4.6)
 add('canopy',-13.5,128,34,16,5.9,4.7)
