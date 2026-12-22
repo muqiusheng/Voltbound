@@ -5,6 +5,66 @@ import { blocked, floorAt, solids } from '../src/colliders.ts'
 import { buildings } from '../src/layout.ts'
 import { Player } from '../src/player.ts'
 import { Rush } from '../src/rush.ts'
+import { Fly } from '../src/fly.ts'
+import { texture } from '../src/textures.ts'
+
+test('procedural material maps fall back to untextured surfaces without a DOM', () => {
+  for(const key of ['brickWall','stoneGrid','grass','asphalt','waterNormal'])
+    assert.equal(texture(key),null)
+})
+
+test('flight follows the pitched view, strafes horizontally and climbs in world space', () => {
+  const fly = new Fly()
+  fly.teleport(0,50,0,Math.PI/2,Math.PI/4)
+  fly.step({forward:1},1)
+  assert.ok(fly.x>11 && Math.abs(fly.y-50-fly.x)<1e-6 && Math.abs(fly.z)<1e-6)
+  fly.teleport(0,50,0,Math.PI/2,-Math.PI/4)
+  fly.step({right:1},1)
+  assert.ok(fly.z>16 && fly.y===50)
+  fly.step({up:1},1)
+  assert.ok(fly.y>66)
+  fly.step({up:-1},2)
+  assert.ok(fly.y<35)
+})
+
+test('flight speed clamps, boost is temporary and damping is independent of frame rate', () => {
+  const fly = new Fly()
+  assert.equal(fly.speed,18)
+  fly.setSpeed(-1)
+  assert.equal(fly.speed,5)
+  fly.setSpeed(500)
+  assert.equal(fly.speed,90)
+  fly.teleport(0,100,0)
+  fly.step({forward:1,boost:true},1)
+  assert.ok(fly.z < -194 && fly.z > -195)
+  assert.equal(fly.speed,90)
+  const end = fly.z
+  fly.teleport(0,100,0)
+  for(let i=0;i<60;i++) fly.step({forward:1,boost:true},1/60)
+  assert.ok(Math.abs(fly.z-end)<1e-6)
+  fly.step({},1)
+  assert.ok(fly.z < -215 && fly.z > -216)
+})
+
+test('flight stays in bounds and cannot tunnel through a thin fence with noclip off', () => {
+  const fly = new Fly()
+  assert.equal(fly.noclip,true)
+  fly.teleport(701,451,-605)
+  assert.deepEqual([fly.x,fly.y,fly.z],[700,450,-600])
+  fly.step({up:-1},30)
+  assert.equal(fly.y,.6)
+  fly.teleport(-246,1.5,0)
+  fly.setSpeed(90)
+  fly.setNoclip(false)
+  fly.step({forward:1,boost:true},.25)
+  assert.ok(fly.z > -8 && fly.z < -7)
+  fly.setNoclip(true)
+  fly.step({forward:1},.25)
+  assert.ok(fly.z < -8)
+  fly.teleport(0,2,0)
+  fly.setNoclip(false)
+  assert.equal(blocked(fly.x,fly.z,fly.y,.5,.9),false)
+})
 
 test('rush waits for movement, then counts idle time against 85 seconds', () => {
   const rush = new Rush()

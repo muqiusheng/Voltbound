@@ -35,6 +35,11 @@
       <output id="meters">0.0 m</output><output id="time">00:00</output>
     </section>
     <footer>
+      <section id="flybar" class="panel" hidden aria-label="飞行控制">
+        <button id="noclip" aria-pressed="true">自由穿墙</button>
+        <output id="flyspeed" aria-label="飞行速度">18 m/s</output>
+        <span>滚轮调速</span>
+      </section>
       <nav id="places" class="panel" hidden aria-label="俯瞰定位">
         <button data-place="all">全校俯瞰</button><button data-place="route">主路线</button>
         <button data-place="a0">A0 图文中心</button><button data-place="g1">G1 1 号门</button>
@@ -43,6 +48,7 @@
         <button data-mode="fp"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>第一人称<kbd>1</kbd></button>
         <button data-mode="tp"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>第三人称<kbd>2</kbd></button>
         <button data-mode="overview"><svg viewBox="0 0 24 24"><path d="m2 5 7-2 6 3 7-2v15l-7 2-6-3-7 2Zm7-2v15m6-12v15"/></svg>校园俯瞰<kbd>3</kbd></button>
+        <button data-mode="fly"><svg viewBox="0 0 24 24"><path d="m2 11 20-9-9 20-2-9-9-2Zm9 2L22 2"/></svg>自由穿梭<kbd>4</kbd></button>
       </nav>
       <div id="help"></div>
     </footer>

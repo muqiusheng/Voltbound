@@ -36,6 +36,13 @@ button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke
 kbd { font: 12px system-ui; border: 1px solid currentColor; border-radius: 4px; min-width: 19px; opacity: .72 }
 #trip { width: fit-content; margin-top: 10px; padding: 11px 16px; gap: 14px; font-size: 13px }
 #goal { color: #91efd5 }
+#flybar { padding-right: 14px; gap: 12px; font-size: 13px }
+#flybar span { color: #c0d5dc }
+#flyspeed { text-align: center; min-width: 5em; font-weight: 700 }
+[data-mode=fly][aria-pressed=false] { color: #91efd5 }
+[data-mode=fly]:disabled { color: #a9bac0; cursor: not-allowed }
+#noclip::before { content: ""; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50% }
+#noclip[aria-pressed=true]::before { background: currentColor }
 #meters { border-left: 1px solid #ffffff40; padding-left: 14px }
 footer { position: absolute; bottom: 0; width: 100%; display: grid; justify-items: center; gap: 10px }
 #help { background: #122630bc; padding: 6px 14px; border-radius: 8px; line-height: 1.6; text-align: center; font-size: 12px; white-space: pre-wrap }
@@ -50,9 +57,11 @@ footer { position: absolute; bottom: 0; width: 100%; display: grid; justify-item
   #help { font-size: 11px; padding: 5px 8px }
 }
 @media(max-width:440px) {
+  footer button svg { display: none }
   header { flex-wrap: wrap; justify-content: center; gap: 5px }
   #result { padding: 18px }
   #places button { padding: 0 4px }
   #trip { margin-inline: auto; flex-wrap: wrap; justify-content: center }
 }
+@media(max-width:350px) { footer nav { display: grid !important; grid-template-columns: repeat(2,1fr) } footer nav[hidden] { display: none !important } }
 @media(max-width:390px) { button svg { display: none } .brand span { margin: 0 2px } }

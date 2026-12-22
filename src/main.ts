@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Player, type Input } from './player.ts'
+import { Fly, type FlyInput } from './fly.ts'
 import { Rush, type RushOptions } from './rush.ts'
 import { cameras, route } from './layout.ts'
 import { solids, floorAt } from './colliders.ts'
@@ -9,7 +10,7 @@ import { arcade } from './buildings.ts'
 import { landscape } from './landscape.ts'
 import { loadBuildings } from './modelLoader.ts'
 
-type Mode = 'fp' | 'tp' | 'overview'
+type Mode = 'fp' | 'tp' | 'overview' | 'fly'
 type XYZ = [number,number,number]
 const params=new URLSearchParams(location.search)
 const el=(id:string)=>document.getElementById(id)!
@@ -18,6 +19,10 @@ const renderer=new T.WebGLRenderer({canvas,antialias:true})
 const scene=new T.Scene()
 const camera=new T.PerspectiveCamera(64,1,.08,2600)
 const player=new Player()
+const fly=new Fly()
+const entryOffset=new T.Vector3()
+let entryTime=0, returnMode:Mode='fp'
+const savedOverview=new T.Vector3()
 const orbit=new OrbitControls(camera,canvas)
 orbit.enabled=false
 orbit.minDistance=16
@@ -162,18 +167,25 @@ function updateHUD() {
   el('guide').hidden=blind
   el('guide').setAttribute('aria-pressed',String(guided))
   el('blind').setAttribute('aria-pressed',String(blind))
-  el('trip').hidden=!show || rush.active
+  el('trip').hidden=!show || rush.active || mode==='fly'
+  el('flybar').hidden=mode!=='fly'
+  el('noclip').setAttribute('aria-pressed',String(fly.noclip))
+  updateFlySpeed()
   el('roam').setAttribute('aria-pressed',String(!rush.active))
   el('rush').setAttribute('aria-pressed',String(rush.active))
   el('countdown').hidden=!rush.active || rush.finished
   el('blind').hidden=rush.active
   buildings.traverse(node=>{
-    if(node instanceof T.Mesh && node.material.map) node.visible=!blind
+    if(node instanceof T.Mesh && node.material.map && !node.material.map.userData.procedural) node.visible=!blind
   })
   guide.visible=show
   el('places').hidden=blind || mode!=='overview' || (rush.active && !guided)
-  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+  modes.forEach(b=>{
+    b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+    b.disabled=b.dataset.mode==='fly' && rush.active
+  })
   el('help').textContent=mode==='overview'?'左键旋转    右键平移    滚轮缩放':
+    mode==='fly'?'WASD 沿视角穿梭    E/空格 上升    Q/C 下降    Shift 加速    滚轮调速    拖动/锁定鼠标转向':
     'WASD 移动    Shift 跑步    空格跳跃    拖动转向    点击锁定鼠标    Esc 解锁'
 }
 
@@ -190,6 +202,15 @@ function syncCamera(dt=0) {
   avatar.group.rotation.y=-yaw
   avatar.group.visible=!fixed && mode==='tp'
   if(fixed || mode==='overview') return
+  if(mode==='fly') {
+    entryTime=Math.max(0,entryTime-dt)
+    camera.position.set(fly.x,fly.y,fly.z).addScaledVector(entryOffset,T.MathUtils.smoothstep(entryTime,0,1))
+    camera.rotation.set(fly.pitch,-fly.yaw,0,'YXZ')
+    const high=T.MathUtils.smoothstep(camera.position.y,10,300)
+    fog.near=125+515*high
+    fog.far=620+1100*high
+    return
+  }
   if(mode==='fp') {
     camera.position.set(x,y+1.65,z)
     camera.rotation.set(pitch,-player.yaw,0,'YXZ')
@@ -244,9 +265,60 @@ function overview(place:string) {
   syncCamera()
 }
 function setCameraMode(next:Mode) {
+  if(next==='fly') {
+    if(rush.active || mode==='fly') return
+    returnMode=mode
+    if(mode==='overview') savedOverview.copy(camera.position)
+    const {x,y,z}=camera.position
+    const view=new T.Euler().setFromQuaternion(camera.quaternion,'YXZ')
+    // Move down the same sightline when an orbit preset exceeds the flight ceiling.
+    const target=camera.position.clone()
+    if(mode==='overview' && !fixed && y>450 && orbit.target.y<450) {
+      target.lerp(orbit.target,(y-450)/(y-orbit.target.y))
+    } else if(!fixed && mode!=='overview') target.y=Math.max(y,player.y+2.1)
+    fly.teleport(target.x,target.y,target.z,-view.y,view.x)
+    entryOffset.set(x-fly.x,y-fly.y,z-fly.z)
+    entryTime=1
+  }
   if(next==='overview') return overview('all')
   switchView(next)
   syncCamera()
+}
+function toggleFlight() {
+  if(mode!=='fly') return setCameraMode('fly')
+  if(returnMode!=='overview') return setCameraMode(returnMode)
+  switchView('overview')
+  camera.position.copy(savedOverview)
+  orbit.update()
+}
+function updateFlySpeed(boost=keys.has('ShiftLeft')||keys.has('ShiftRight')) {
+  const label=Number((fly.speed*(boost?2.4:1)).toFixed(1))+' m/s'
+  if(el('flyspeed').textContent!==label) el('flyspeed').textContent=label
+}
+function setFlySpeed(mps:number) {
+  fly.setSpeed(mps)
+  updateFlySpeed()
+}
+function setFlyNoclip(enabled:boolean) {
+  fly.setNoclip(enabled)
+  el('noclip').setAttribute('aria-pressed',String(fly.noclip))
+  if(mode==='fly') syncCamera()
+}
+function teleportFly(x:number,y:number,z:number,yawRad=0,pitchRad=0) {
+  if(rush.active) return
+  setCameraMode('fly')
+  entryTime=0
+  fly.teleport(x,y,z,yawRad,pitchRad)
+  syncCamera()
+}
+function stepFly(input:FlyInput,dtSec:number) {
+  if(mode!=='fly') return
+  fly.step(input,dtSec)
+  syncCamera(Number.isFinite(dtSec) && dtSec>0?dtSec:0)
+}
+function getFlyState() {
+  const {x,y,z,yaw,pitch,speed,noclip}=fly
+  return {active:mode==='fly',x,y,z,yaw,pitch,speed,noclip}
 }
 function setFixedCamera(id:string) {
   const cam=cameras.find(c=>c.cam_id===id)
@@ -272,7 +344,8 @@ function startRushMode(options:RushOptions={}) {
   rush.start(options)
   blind=false
   guided=rush.usedGuide
-  teleportPlayer(-97.2,0,216)
+  player.teleport(-97.2,0,216)
+  setCameraMode('fp')
   lastTick=performance.now()
   updateCountdown()
 }
@@ -315,7 +388,7 @@ function move(input:Input,seconds:number) {
   if(used!==undefined) advanceRush(used,player.distance>before || !player.grounded)
 }
 function stepMovement(input:Input,dtSec:number) {
-  if(fixed || mode==='overview') setCameraMode('fp')
+  if(fixed || mode==='overview' || mode==='fly') setCameraMode('fp')
   move(input,dtSec)
   lastTick=performance.now()
   syncCamera()
@@ -327,6 +400,7 @@ function getPlayerState() {
 modes.forEach(b=>b.onclick=()=>setCameraMode(b.dataset.mode as Mode))
 places.forEach(b=>b.onclick=()=>overview(b.dataset.place!))
 el('reset').onclick=resetPlayer
+el('noclip').onclick=()=>setFlyNoclip(!fly.noclip)
 el('rush').onclick=()=>{ if(!rush.active) startRushMode() }
 el('roam').onclick=el('leave').onclick=stopRushMode
 el('retry').onclick=()=>startRushMode(rushOptions)
@@ -347,9 +421,10 @@ window.addEventListener('keydown',e=>{
     case 'Digit1': return setCameraMode('fp')
     case 'Digit2': return setCameraMode('tp')
     case 'Digit3': return setCameraMode('overview')
+    case 'Digit4': return toggleFlight()
     case 'KeyR': return resetPlayer()
     case 'KeyH': return el('blind').click()
-    case 'Space': jump=true; break
+    case 'Space': jump=mode!=='fly'; break
   }
   keys.add(e.code)
 })
@@ -370,9 +445,17 @@ canvas.addEventListener('pointercancel',()=>{ drag=false })
 document.addEventListener('mousemove',e=>{
   if(fixed||mode==='overview'||(!drag && document.pointerLockElement!==canvas)) return
   travel+=Math.abs(e.movementX)+Math.abs(e.movementY)
-  player.yaw+=e.movementX*.0025
-  player.pitch=T.MathUtils.clamp(player.pitch-e.movementY*.0025,-1.45,1.45)
+  const target=mode==='fly'?fly:player
+  const limit=mode==='fly'?Math.PI/2:1.45
+  target.yaw+=e.movementX*.0025
+  target.pitch=T.MathUtils.clamp(target.pitch-e.movementY*.0025,-limit,limit)
 })
+canvas.addEventListener('wheel',e=>{
+  if(mode!=='fly' || e.ctrlKey || e.metaKey) return
+  e.preventDefault()
+  const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+  setFlySpeed(fly.speed*Math.exp(T.MathUtils.clamp(-pixels*.0015,-3,3)))
+},{passive:false})
 
 let previous=0,lastFrameMs=0,avgFrameMs=0
 const down=(code:string)=>Number(keys.has(code))
@@ -390,7 +473,11 @@ function render(now:number) {
   if(!fixed && mode!=='overview' && !rush.finished) {
     const forward=down('KeyW')-down('KeyS'),right=down('KeyD')-down('KeyA')
     const run=keys.has('ShiftLeft')||keys.has('ShiftRight')
-    if(forward||right||jump||!player.grounded) move({forward,right,run,jump},dt)
+    if(mode==='fly') {
+      const up=Math.max(down('KeyE'),down('Space'))-Math.max(down('KeyQ'),down('KeyC'))
+      fly.step({forward,right,up,boost:run},dt)
+      updateFlySpeed(run)
+    } else if(forward||right||jump||!player.grounded) move({forward,right,run,jump},dt)
     else if(rush.started) advanceRush(dt,false)
     jump=false
     const stride=forward||right ? Math.sin(now*(run?.014:.009))*.54 : 0
@@ -424,6 +511,7 @@ const ready=loadBuildings(buildings).then(()=>{
   renderer.setAnimationLoop(render)
 })
 const app={waitUntilReady:()=>ready,setFixedCamera,setCameraMode,teleportPlayer,
+  setFlyNoclip,setFlySpeed,teleportFly,stepFly,getFlyState,
   resetPlayer,stepMovement,getPlayerState,getPerformanceStats,startRushMode,stopRushMode,getRushState}
 declare global { interface Window { __CAMPUS_APP__: typeof app } }
 window.__CAMPUS_APP__=app
