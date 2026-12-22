@@ -1,0 +1,32 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; color: #f6ffff; font: 14px "Microsoft YaHei",system-ui,sans-serif; background: #b2d8ee; user-select: none }
+canvas { display: block; width: 100vw; height: 100dvh; cursor: grab; touch-action: none }
+canvas:active { cursor: grabbing }
+#hud { position: fixed; inset: 24px; pointer-events: none; font-variant-numeric: tabular-nums }
+.panel { display: flex; gap: 4px; align-items: center; padding: 5px; background: #102935e8; border: 1px solid #ffffff32; border-radius: 14px; box-shadow: 0 4px 16px #102a3929 }
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.brand { font-size: 18px; letter-spacing: .05em; padding: 11px 17px 11px 12px; gap: 9px }
+.brand span { margin: 0 5px }
+.brand svg { width: 26px; height: 26px; fill: #89efd3 }
+button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; height: 40px; border: none; border-radius: 9px; font: inherit; font-weight: 600; color: inherit; background: transparent; cursor: pointer; pointer-events: auto }
+button:hover { background: #ffffff1f }
+button[aria-pressed=true] { background: #91efd5; color: #123c40 }
+button:focus-visible { outline: 3px solid #ffdb83; outline-offset: 1px }
+button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+kbd { font: 12px system-ui; border: 1px solid currentColor; border-radius: 4px; min-width: 19px; opacity: .72 }
+#trip { width: fit-content; margin-top: 10px; padding: 11px 16px; gap: 14px; font-size: 13px }
+#goal { color: #91efd5 }
+#meters { border-left: 1px solid #ffffff40; padding-left: 14px }
+footer { position: absolute; bottom: 0; width: 100%; display: grid; justify-items: center; gap: 10px }
+#help { background: #122630bc; padding: 6px 14px; border-radius: 8px; line-height: 1.6; text-align: center; font-size: 12px; white-space: pre-wrap }
+@media(max-width:700px) {
+  #hud { inset: 12px }
+  button { font-size: 12px; padding: 0 7px; gap: 4px }
+  .brand { padding: 9px 7px; font-size: 14px; gap: 3px; letter-spacing: 0 }
+  .brand svg { width: 18px }
+  kbd, .actions svg { display: none }
+  #trip { font-size: 12px; padding: 9px; gap: 9px }
+  #help { font-size: 11px; padding: 5px 8px }
+}
+@media(max-width:390px) { button svg { display: none } .brand span { margin: 0 2px } }
