@@ -1,0 +1,192 @@
+{
+  "init": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "methods": [
+      "waitUntilReady",
+      "setFixedCamera",
+      "setCameraMode",
+      "teleportPlayer",
+      "setFlyNoclip",
+      "setFlySpeed",
+      "teleportFly",
+      "stepFly",
+      "getFlyState",
+      "resetPlayer",
+      "stepMovement",
+      "getPlayerState",
+      "getPerformanceStats",
+      "startRushMode",
+      "stopRushMode",
+      "getRushState"
+    ],
+    "perf": {
+      "drawCalls": 70,
+      "triangles": 600122,
+      "fps": 0,
+      "lastFrameMs": 0,
+      "avgFrameMs": 0
+    },
+    "browser": "Microsoft Edge 159.0.4402.78",
+    "resolution": "1920x1080"
+  },
+  "fly_test": {
+    "supported": true,
+    "active": true,
+    "speedOk": true,
+    "climbedOnPitch": true,
+    "roseAndDescended": true,
+    "noclipPassedWall": true,
+    "collisionBlockedWall": true,
+    "samples": {
+      "s0": {
+        "active": true,
+        "x": 0,
+        "y": 15,
+        "z": 60,
+        "yaw": 0,
+        "pitch": 0.5,
+        "speed": 25,
+        "noclip": true
+      },
+      "s1": {
+        "active": true,
+        "x": 0,
+        "y": 25.787129033309014,
+        "z": 40.25429275199994,
+        "yaw": 0,
+        "pitch": 0.5,
+        "speed": 25,
+        "noclip": true
+      },
+      "noclipEnd": {
+        "active": true,
+        "x": -60,
+        "y": 5,
+        "z": 107.49988650017558,
+        "yaw": 0,
+        "pitch": 0,
+        "speed": 25,
+        "noclip": true
+      },
+      "solidEnd": {
+        "active": true,
+        "x": -60,
+        "y": 5,
+        "z": 123.36943263177767,
+        "yaw": 0,
+        "pitch": 0,
+        "speed": 25,
+        "noclip": false
+      }
+    }
+  },
+  "traversal": {
+    "trips": [
+      {
+        "round": 1,
+        "outbound": {
+          "ok": true,
+          "steps": 3054,
+          "dist": 206.1,
+          "endY": 0,
+          "stuck": 0
+        },
+        "inbound": {
+          "ok": true,
+          "steps": 3138,
+          "dist": 211.8,
+          "endY": 0,
+          "stuck": 0
+        }
+      },
+      {
+        "round": 2,
+        "outbound": {
+          "ok": true,
+          "steps": 1282,
+          "dist": 205.1,
+          "endY": 0,
+          "stuck": 0
+        },
+        "inbound": {
+          "ok": true,
+          "steps": 1325,
+          "dist": 212,
+          "endY": 0,
+          "stuck": 0
+        }
+      },
+      {
+        "round": 3,
+        "outbound": {
+          "ok": true,
+          "steps": 1282,
+          "dist": 205.1,
+          "endY": 0,
+          "stuck": 0
+        },
+        "inbound": {
+          "ok": true,
+          "steps": 3139,
+          "dist": 211.9,
+          "endY": 0,
+          "stuck": 0
+        }
+      }
+    ],
+    "minY": 0,
+    "maxY": 0.21,
+    "fellThrough": false,
+    "totalStuck": 0,
+    "wallSlideOk": true,
+    "overpassCrossOk": true,
+    "overpassEnd": {
+      "x": 105.16,
+      "y": 0.43,
+      "z": 260
+    },
+    "resetOk": true
+  },
+  "rush": {
+    "startState": {
+      "active": true,
+      "started": true,
+      "finished": false,
+      "won": false,
+      "elapsedSec": 0,
+      "remainingSec": 85,
+      "limitSec": 85,
+      "bestSec": null
+    },
+    "winState": {
+      "active": true,
+      "started": true,
+      "finished": true,
+      "won": true,
+      "elapsedSec": 64.28333333333183,
+      "remainingSec": 20.716666666668175,
+      "limitSec": 85,
+      "bestSec": 64.28333333333183
+    }
+  },
+  "performance": {
+    "durationSec": 60,
+    "samples": 10799,
+    "pctUnder33_3ms": 100,
+    "avgMs": 5.56,
+    "p50Ms": 5.6,
+    "p95Ms": 6.1,
+    "p99Ms": 6.4,
+    "maxMs": 16.4,
+    "renderer": {
+      "drawCalls": 14,
+      "triangles": 284258,
+      "fps": 180.2206807949288,
+      "lastFrameMs": 5.399999999994179,
+      "avgFrameMs": 5.548752760166795
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": []
+}

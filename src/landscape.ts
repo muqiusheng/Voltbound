@@ -333,6 +333,36 @@ function groundRect(vertices:number[],x:number,y:number,z:number,w:number,d:numb
   vertices.push(l,y,a,l,y,b,r,y,a, r,y,a,l,y,b,r,y,b)
 }
 
+type Rect = readonly [left:number,right:number,north:number,south:number]
+
+function bounds(x:number,z:number,w:number,d:number,margin=0):Rect {
+  return [x-w/2-margin,x+w/2+margin,z-d/2-margin,z+d/2+margin]
+}
+
+function contains([l,r,n,s]:Rect,x:number,z:number,margin=0) {
+  return x>l-margin && x<r+margin && z>n-margin && z<s+margin
+}
+
+function subtract(rects:Rect[],[l,r,n,s]:Rect):Rect[] {
+  return rects.flatMap((rect):Rect[]=>{
+    const [a,b,c,d]=rect
+    const left=Math.max(a,l),right=Math.min(b,r),north=Math.max(c,n),south=Math.min(d,s)
+    if(left>=right || north>=south) return [rect]
+    const pieces:Rect[]=[[a,b,c,north],[a,b,south,d],[a,left,north,south],[right,b,north,south]]
+    return pieces.filter(([x,u,z,v])=>u-x>1e-7 && v-z>1e-7)
+  })
+}
+
+function pavingMesh(rects:Rect[],y:number,material:T.Material,tileSize:number,cut:Rect[]=[]) {
+  const vertices:number[]=[], drawn:Rect[]=[]
+  for(const rect of rects) {
+    const pieces=[...cut,...drawn].reduce(subtract,[rect])
+    for(const [l,r,n,s] of pieces) groundRect(vertices,(l+r)/2,y,(n+s)/2,r-l,s-n)
+    drawn.push(rect)
+  }
+  return groundMesh(vertices,material,tileSize)
+}
+
 function seededRandom(seed:number) {
   return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 }
@@ -505,7 +535,7 @@ function stoneBall(p:Batch,x:number,z:number) {
 }
 
 function pavingDetails(g:Batch,p:Batch,lights:Batch) {
-  g.box(-104,.025,115,13,.012,100,'#526654')
+  g.box(-104,.025,116,13,.012,98,'#526654')
   for(const s of sides) {
     stoneBall(p,-104+s*4.8,167)
     for(const z of [70,93,116,140,163]) lamp(p,lights,-104+s*6.2,z)
@@ -522,18 +552,11 @@ function pavingDetails(g:Batch,p:Batch,lights:Batch) {
     const h=.76+.45*Math.cos(i*.51)+.22*Math.sin(i*1.1)
     p.box(-50.6+i*.4,.52+h/2,41.35,.34,h,.16,i%3?'#777875':'#92938c')
   }
-  // Dormitory lane, flanked by narrow staggered grey pavers.
-  g.box(-115,.015,256,120,.02,8,asphalt)
+  // Keep the dormitory lane furniture beside the widened road.
   for(const s of sides) {
-    g.box(-115,.032,256+s*2.2,120,.012,.13,white)
-    g.box(-115,.015,256+s*5,120,.026,2,'#9c9c99')
-    for(let row=0;row<5;row++)
-      g.box(-115,.03,256+s*(4+row*.4),120,.005,.025,'#717578')
-    for(let i=0;i<20;i++) g.box(-172+i*6,.03,256+s*3,2,.01,.1,white)
-    for(let i=0;i<12;i++) g.box(-162,.066,256+s*(i+.5)/3,.44,.11,.32,i%2?'#e9b536':'#252729')
-    stoneBall(p,-155,256+s*1.65)
+    stoneBall(p,-155,260+s*5.6)
   }
-  for(let i=0;i<10;i++) lamp(p,lights,-170+i*12,261.65)
+  for(let i=0;i<10;i++) lamp(p,lights,-170+i*12,266)
 }
 
 function cycleParking(p:Batch,rings:Batch) {
@@ -576,11 +599,12 @@ function riverside(p:Batch) {
   }
   for(const z of [202,215,228,240,285,296]) {
     const x=riverX(z)-halfRiver-5
-    p.box(x,2.1,z,.36,4.2,.36,'#705844')
-    p.add('crown',x,5,z,5.2,3.6,5.2,'#658747')
-    for(let i=0;i<12;i++) {
-      const a=tau*i/12
-      p.add('rock',x+2*Math.cos(a),3.86,z+2*Math.sin(a),.86,4.5+Math.sin(3*a),.9,'#79944f',a)
+    p.box(x,2.2,z,.29,4.4,.29,'#5A4636')
+    p.add('crown',x,5.45,z,4.4,2.5,4.1,'#436034')
+    for(let i=0;i<13;i++) {
+      const a=tau*i/13, radius=1.72+.26*Math.sin(i*2.4)
+      p.add('rock',x+radius*Math.cos(a),4+.26*Math.cos(i*3),z+radius*Math.sin(a),
+        .67,3.3+.65*Math.sin(i*2.2),.59,i%3?'#55723E':'#436034',a,.12)
     }
   }
 }
@@ -589,6 +613,7 @@ function farm(g:Batch,p:Batch) {
   const trees=new Batch()
   for(const s of sides) for(let i=0;i<18;i++) {
     const x=381+s*(44+1.3*Math.sin(i*2)), z=119+i*7.7
+    if(s<0 && Math.abs(z-172)<4) continue
     const h=10+Math.cos(i*7+s)*2.2
     p.box(x,2,z,.34,4,.34,'#604738')
     trees.box(x,h/2+1.9,z,4,h,4,i%3?'#8C472A':'#A85E36')
@@ -650,7 +675,6 @@ function plaza(g:Batch,p:Batch,lights:Batch,cx:number,flowers:boolean) {
 }
 
 function eastPlaza(g:Batch,p:Batch) {
-  g.box(89.5,.018,0,111,.012,58,'#d3d4d0')
   const gold='#be8c3e'
   for(const s of sides) {
     for(const offset of [15,23]) g.box(89.5,.028,s*offset,111,.005,.36,'#acaea9')
@@ -671,18 +695,84 @@ function eastPlaza(g:Batch,p:Batch) {
   }
 }
 
-function entrances(g:Batch,streets:number[],right:number,bottom:number) {
-  const pads:number[]=[]
-  function pave(l:number,r:number,n:number,s:number) {
-    groundRect(pads,(l+r)/2,.018,(n+s)/2,r-l,s-n)
+function entrances(pads:Rect[],axis:number,axisWidth:number) {
+  const pave=(...rect:Rect)=>pads.push(rect)
+  for(const {id,x,z,w,d} of buildings) {
+    if(id==='D3' || /^G[123]$/.test(id)) continue
+    pads.push(bounds(x,z,w,d,3))
   }
+  pads.push(bounds(gymAnnex.x,gymAnnex.z,gymAnnex.w,gymAnnex.d,3))
+
+  // A0 apron and north axes. The dorm forecourt meets the north ring.
+  pave(-43,43,-41,41)
+  pave(-43,40,-48.6,-38)
+  pave(-48,-34,34,44)
+  pave(-104,-39,30,36)
+  pave(-109,-99,-178.2,171)
+  pave(-113,-95,33,171)
+  pave(axis-axisWidth/2,axis+axisWidth/2,-225,-31)
+  pave(-31,66,-222.5,-205)
+  pave(-28,2,-178.2,-145)
+  pave(72.5,79.5,-178.2,-48.6)
+  pave(79,131,-101,-92)
+  pave(123,133,-136,-93)
+  pave(34,145,-29,29)
+  pave(-24,0,30,176.9)
+  pave(-28.5,1.5,60,142)
+  pave(-104.7,-89.7,176.9,232.5)
+
+  // B4 circuit, bridge landings, and links through the college courtyards.
+  pave(145,225,26,37)
+  pave(145,164,33,85)
+  pave(145,220,82,93)
+  pave(212,226,33,107)
+  pave(140,151,-8.1,37)
+  pave(102,152,104,112)
+  pave(103,110,62,109)
+  pave(108,151,62,69)
+  pave(147,155,93,108)
+  pave(212,220,106,176.9)
+  pave(217,271,61,80)
+  pave(219,293,102,111)
+  pave(282,293,24,111)
+  pave(282,309,24,30)
+  pave(319,329,-132,176.9)
+  pave(307,329,-83,-70)
+  pave(307,329,48,61)
+  pave(378,393,-102,-52)
+  pave(378,393,28,82)
+  pave(316,342,-206,-195)
+  pave(283,322,-197,-185)
+
+  // Dorm routes and the paths between the outdoor pitches and sports venues.
+  pave(-17,-10,176.9,316)
+  pave(218.9,223.9,176.9,260)
+  pave(152,160,260,316)
+  pave(225,233,260,316)
+  pave(-172,-163,181,193.1)
+  pave(-91,-82,181,205)
+  pave(124,150,208,217)
+  pave(-302,-294,-236,92)
+  pave(-319,-313,89,201)
+  pave(-316,-298,86,92)
+  pave(-316,-298,198,204)
+  pave(-302,-294,201,248)
+  pave(-326,-298,242,250)
+  pave(-328,-322,245,309)
+  pave(-326,-230,306,312)
+  pave(-298,-191.7,-242,-236)
+  pave(-298,-191.7,-76,-70)
+  pave(-298,-191.7,-13,-8)
+  pave(-298,-191.7,32,37)
+  pave(-298,-199,236,242)
+  pave(-215,-208,-238,238)
   // West ring approach, gym forecourts and the A6 colonnade.
   pave(-195.3,-168,206,236)
   pave(-306,-257,238,258)
   pave(-247,-230,264,295)
   pave(-244,-230,248,264)
   pave(-38,-24,-132,-100)
-  // B4 steps to the east bank and arch landing, and B3's open west court.
+  // B4 steps to the east bank and arch landing.
   pave(151,170,37,77)
   pave(101,151,50,58)
   pave(101,109,58,112)
@@ -696,38 +786,15 @@ function entrances(g:Batch,streets:number[],right:number,bottom:number) {
     if(b.id==='B1') pave(x-3,x+3,z+3,-30.1)
     else pave(x-3,x+3,13.9,z-3)
   }
-  // Extend the east ring south to the lane between C9 and C7. Butt the
-  // asphalt rectangles at the junctions so they have no duplicate faces.
-  const gate=buildings.find(b=>b.id==='G2')!.x
-  const lane=264
-  groundRect(streets,right,.022,(bottom+5+lane-5)/2,10,lane-bottom-10)
-  groundRect(streets,(215+gate+5)/2,.022,lane,gate+5-215,10)
-  groundRect(streets,gate,.022,(lane+5+344.5)/2,10,344.5-lane-5)
-  for(const s of sides) {
-    const walk=right+s*6
-    pave(walk-1,walk+1,bottom+5,lane-5)
-    pave(gate+s*6-1,gate+s*6+1,lane+5,344.5)
-    g.box(gate+s*4.62,.027,306.75,.14,.008,75.5,white)
-    g.box(right+s*4.62,.027,(bottom+lane)/2,.14,.008,lane-bottom-10,white)
-  }
-  pave(215,right-5,lane-7,lane-5)
-  pave(right+5,gate+7,lane-7,lane-5)
-  pave(215,gate-7,lane+5,lane+7)
-  pave(gate+5,gate+7,lane-5,lane+5)
   pave(311,317,309,323)
   pave(331,355,308,323)
-  for(let z=274;z<343;z+=8) g.box(gate,.027,z,.13,.008,3.6,'#f4e6b3')
-  for(let x=220;x<320;x+=8) g.box(x,.027,lane,3.6,.008,.13,'#f4e6b3')
-  g.group.add(groundMesh(pads,new T.MeshStandardMaterial({color:paving,map:texture('stoneGrid')})))
 }
 
 function gateDrive(g:Batch) {
   const {x,z}=buildings.find(b=>b.id==='G1')!
   // The central planted islands, guard booths and barriers belong to the gate GLB.
   const west=375, east=464
-  g.box((west+east)/2,.019,z,east-west,.01,32,asphalt)
   for(const s of sides) {
-    g.box((west+east)/2,.009,z+s*19,east-west,.01,6,paving)
     g.box(x+11,.032,z+s*9.8,.32,.012,7.6,white)
     for(let u=west+4;u<east;u+=6) {
       if(Math.abs(u-x)<11) continue
@@ -743,6 +810,224 @@ function gateDrive(g:Batch) {
       g.box(u+.5,.095,z+s*16,1,.19,.28,u%2?'#edb839':'#282d31')
     }
     g.box((west+east)/2,.032,z+s*15.55,east-west,.01,.14,white)
+  }
+}
+
+const smallPitchBounds=bounds(-248,-104,64,44)
+const sportsBounds=[...sports.map(({x,z,w,d})=>bounds(x,z,w,d)),smallPitchBounds]
+const bayBounds:Rect=[bay.west,bay.east,-bay.halfDepth,bay.halfDepth]
+
+function pavingNetwork(g:Batch,p:Batch) {
+  const [south,axis,west,north,power,drive]=roads
+  const left=west.east_m!, right=307, top=-north.north_m!, bottom=-south.north_m!
+  const pads:Rect[]=[], streets:Rect[]=[]
+  const lanes:{rect:Rect,horizontal:boolean,axis:number,start:number,end:number,width:number}[]=[]
+  function road(horizontal:boolean,axis:number,start:number,end:number,width:number,name='',walk=2) {
+    const rect:Rect=horizontal
+      ? [start,end,axis-width/2,axis+width/2]
+      : [axis-width/2,axis+width/2,start,end]
+    streets.push(rect)
+    lanes.push({rect,horizontal,axis,start,end,width})
+    const [l,r,n,s]=rect
+    pads.push(horizontal?[l,r,n-walk,s+walk]:[l-walk,r+walk,n,s])
+    if(name) {
+      const x=horizontal?start+(end-start)*.78:l-1
+      const z=horizontal?n-1:start+(end-start)*.83
+      p.box(x,1.4,z,.09,2.8,.09,iron)
+      p.sign(name,x,2.6,z+.08,3.6,.78,horizontal?0:Math.PI/2)
+    }
+  }
+  const ew=(z:number,l:number,r:number,w:number,name='',walk=2)=>road(true,z,l,r,w,name,walk)
+  const ns=(x:number,n:number,s:number,w:number,name='',walk=2)=>road(false,x,n,s,w,name,walk)
+
+  // Perimeter road centers match the existing river decks. The inner roads reach their edges.
+  for(const s of sides) {
+    ew(s*352,-480,480,15,s<0?'花柏路':'玉柏路')
+    ns(s*472,-360,360,16,s<0?'水华路':'沪城环路')
+  }
+  ns(left,-345,316,west.width_m_est,'尚电环路（西）')
+  ew(308,-199.8,left,6)
+  ns(-199.8,305,345,9)
+  ns(right,-345,345,10,'尚电环路（东）')
+  ew(top,-296,322,north.width_m_est,north.name)
+  ns(322,-256,-154,7)
+  ew(-154,322,398,8)
+  ns(398,top,-132,7)
+  ew(-132,307,398,7)
+  ew(-245,280,322,6)
+  ns(280,-345,-241,6)
+  ew(bottom,left,331,south.width_m_est,south.name)
+  // The gap between the demonstration plots carries the last stretch.
+  ns(331,172,bottom,6)
+  ew(172,329,385,3.5,'',.2)
+  ew(-power.north_m!,145,377,power.width_m_est,'电力大道')
+  const gateZ=buildings.find(b=>b.id==='G1')!.z
+  streets.push(bounds(419.5,gateZ,89,32))
+  pads.push(bounds(419.5,gateZ,89,44))
+
+  // Skirt E2 and the south end of the science building before reaching A0.
+  const driveZ=-drive.north_m!, driveWidth=drive.width_m_est
+  ew(driveZ,-464,-430,driveWidth)
+  ns(-430,-17,driveZ,driveWidth)
+  ew(-17,-430,-355,driveWidth)
+  ns(-355,-17,driveZ,driveWidth)
+  ew(driveZ,-355,left,driveWidth,'动力大道')
+  ew(58.5,left,-40,driveWidth)
+  ns(-40,driveZ,58.5,6)
+  // The lower wings leave a 20 m opening below the science building.
+  ew(-48.6,-104,307,15)
+  ns(-104,-48.6,-32.4,9)
+  ew(-32.4,left,-104,10)
+
+  const bridge=bridges.find(b=>b.id==='BR_OVERPASS')!
+  ew(bridge.z,left,bridge.west,bridge.width)
+  ew(bridge.z,bridge.east,324,bridge.width)
+  ns(324,bridge.z,345,10)
+  ns(106,bottom,269,6,'春华路')
+  ew(269,102,109,6)
+  ns(102,269,307,6)
+  ew(307,102,106,6)
+  ns(106,307,345,6)
+  ew(316,-199.8,36,6)
+  ew(316,106,324,6)
+
+  entrances(pads,axis.east_m!,axis.width_m_est)
+  const buildingCuts=buildings.flatMap(({id,x,z,w,d}):Rect[]=>{
+    if(id==='P3_TECH') return [bounds(x,z-(d/4+5),w,d/2-10),bounds(x,z+(d/4+5),w,d/2-10)]
+    return id==='D3' || /^G[123]$/.test(id)?[]:[bounds(x,z,w,d)]
+  })
+  const roadCuts=[...buildingCuts,...sportsBounds]
+  const decks=bridges.map(({west,east,z,width}):Rect=>[west,east,z-width/2,z+width/2])
+  for(const {horizontal,axis,start,end,width} of lanes) {
+    const crossings=lanes.filter(l=>l.horizontal!==horizontal).map(l=>l.rect)
+    const clearance=[...roadCuts,...decks,...crossings].map(([l,r,n,s]):Rect=>[l-.18,r+.18,n-.18,s+.18])
+    function stripe(offset:number,from:number,to:number,size:number,color:string) {
+      if(to<=from) return
+      const along=(from+to)/2, length=to-from
+      const mark=horizontal?bounds(along,axis+offset,length,size):bounds(axis+offset,along,size,length)
+      for(const [l,r,n,s] of clearance.reduce(subtract,[mark])) {
+        g.box((l+r)/2,.027,(n+s)/2,r-l,.006,s-n,color)
+      }
+    }
+    for(const s of sides) stripe(s*(width/2-.38),start+.18,end-.18,.14,white)
+    for(let t=start+5;t<end-2;t+=8) stripe(0,t-1.8,t+1.8,.13,'#f4e6b3')
+  }
+  const streetMesh=pavingMesh(streets,.022,new T.MeshStandardMaterial({
+    color:asphalt,map:texture('asphalt'),roughness:.92,envMapIntensity:.18
+  }),metres.asphalt,roadCuts)
+  streetMesh.name='streets'
+  const padMesh=pavingMesh(pads,.016,new T.MeshStandardMaterial({
+    color:paving,map:texture('stoneGrid')
+  }),1,[...streets,...sportsBounds,bayBounds])
+  padMesh.name='pads'
+  g.group.add(streetMesh,padMesh)
+  return [...streets,...pads]
+}
+
+const evergreen=['#2D4B2B','#3D5E35','#4F713F'] as const
+const olive=['#364D33','#4A6040','#60744D'] as const
+const ginkgo=['#6A723C','#C49433','#DFB247'] as const
+const redwood=['#5F4734','#84553B','#A36B46'] as const
+type Palette = readonly [string,string,string]
+type PlantingClearance = (x:number,z:number,radius:number)=>boolean
+
+function plant(p:Batch,x:number,z:number,height:number,width:number,colors:Palette,angle:number) {
+  const dx=width*.23*Math.cos(angle), dz=width*.23*Math.sin(angle)
+  const trunk=.045*height
+  p.box(x,height*.28,z,trunk,height*.56,trunk,'#5A4636')
+  p.add('crown',x,height*.79,z,width*.77,height*.42,width*.79,colors[2],angle)
+  p.add('crown',x+dx,height*.59,z+dz,width*.66,height*.38,width*.64,colors[0],angle)
+  p.add('rock',x-dx,height*.68,z-dz,width*.68,height*.41,width*.66,colors[1],angle+1)
+}
+
+function plantingClearance(pavingAreas:Rect[]):PlantingClearance {
+  const buildingsWithMargin=buildings.map(({x,z,w,d})=>bounds(x,z,w,d,3.5))
+  const protectedAreas:Rect[]=[
+    ...buildingsWithMargin,...sportsBounds,...pavingAreas,bayBounds,
+    bounds(gymAnnex.x,gymAnnex.z,gymAnnex.w,gymAnnex.d,3.5),
+    bounds(-301.4,144.5,19,99),bounds(-46,43,17,15),
+    [331,431,111,252],
+    ...bridges.map(({west,east,z,width}):Rect=>[west-4,east+4,z-width/2-2,z+width/2+2]),
+    ...[route[1],route[3]].map(({x})=>bounds(x,152,31,31))
+  ]
+  return (x,z,radius)=>{
+    if(Math.abs(x)>461-radius || Math.abs(z)>342-radius) return false
+    if(reach(z-radius,z+radius).some(([centre])=>Math.abs(x-centre)<19+radius)) return false
+    if(protectedAreas.some(rect=>contains(rect,x,z,radius))) return false
+    return !route.slice(1).some((b,i)=>{
+      const a=route[i], dx=b.x-a.x, dz=b.z-a.z
+      const t=T.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1)
+      return Math.hypot(x-a.x-t*dx,z-a.z-t*dz)<3+radius
+    })
+  }
+}
+
+function hedges(p:Batch,clear:PlantingClearance) {
+  const random=seededRandom(531)
+  function hedge(x:number,z:number,a:number,b:number) {
+    const length=Math.hypot(a-x,b-z), count=Math.ceil(length/1.1)
+    const step=length/count, angle=Math.atan2(z-b,a-x)
+    const radius=Math.hypot(step/2,.425)
+    for(let i=0;i<count;i++) {
+      const t=(i+.5)/count, u=x+(a-x)*t, v=z+(b-z)*t
+      if(!clear(u,v,radius)) continue
+      p.add('rock',u,.29,v,step*1.16,.65,.85,i%3?'#35542F':'#426337',angle)
+      if(random()<.24 && clear(u,v,.85)) {
+        p.add('crown',u,.34,v,1.32,.68,1.24,'#426337',angle)
+      }
+    }
+  }
+  for(const [x,z,a,b] of [
+    [-46,-33,-46,26],[-38,-60,-27,-60],[4,-60,31,-60],[-36,44,-27,44],[46,31,46,57],
+    [-82,128,-35,128],[6,129,56,129],[-80,166,-72,166],[-41,166,-32,166],
+    [151,23,211,23],[166,96,207,96],[228,32,272,32],[296,45,296,98],
+    [152,-23,267,-23],[159,7,270,7],[230,116,282,116],
+    [-177,167,-117,167],[-100,167,-75,167],[117,167,201,167],[237,167,296,167]
+  ]) hedge(x,z,a,b)
+  for(const s of sides) for(const from of [-316,-274,-230,-157,-114,-71,26,76,120,196,278,315]) {
+    const to=from+22
+    hedge(riverX(from)+s*22,from,riverX(to)+s*22,to)
+  }
+}
+
+function groves(p:Batch,clear:PlantingClearance,occupied:{x:number,z:number}[]) {
+  const random=seededRandom(2026)
+  const zones:Rect[]=[
+    [-458,-332,68,307],[-358,-305,-263,245],[-298,-210,-332,-238],
+    [-289,-223,-166,-133],[-174,-111,-300,-126],[-93,65,-201,-155],
+    [-96,-50,-37,27],[-89,64,129,169],[149,286,15,32],[223,306,116,165],
+    [251,399,-332,-240],[329,413,-147,-23],[386,456,22,110],
+    [117,301,185,249],[120,300,267,339],[-178,34,265,339],
+    [268,322,-137,-26],[158,253,-322,-169],[396,459,173,334]
+  ]
+  const bankSites=[-308,-268,-218,-150,-91,30,127,157,200,230,289,321]
+  for(const z of bankSites) for(const s of sides) {
+    const x=riverX(z)+s*29
+    zones.push(bounds(x,z,16,22))
+  }
+  let planted=0
+  for(let round=0;round<18 && planted<220;round++) {
+    for(const [l,r,n,s] of zones) {
+      const remaining=220-planted
+      if(remaining===0) return
+      const count=remaining<=6?remaining:Math.min(3+Math.floor(random()*4),remaining-3)
+      const cx=l+(r-l)*random(),cz=n+(s-n)*random()
+      const cluster:{x:number,z:number,h:number,w:number,angle:number,colors:Palette}[]=[]
+      for(let attempt=0;attempt<35 && cluster.length<count;attempt++) {
+        const bearing=random()*tau, distance=9*Math.sqrt(random())
+        const x=cx+distance*Math.cos(bearing),z=cz+distance*Math.sin(bearing)
+        const h=4.5+random()*4, w=h*(.45+random()*.14)
+        if(!clear(x,z,w*.6) || occupied.some(t=>Math.hypot(t.x-x,t.z-z)<4.1) ||
+          cluster.some(t=>Math.hypot(t.x-x,t.z-z)<3.5)) continue
+        const species=random()
+        const colors=species<.56?evergreen:species<.82?olive:species<.94?ginkgo:redwood
+        cluster.push({x,z,h,w,angle:random()*tau,colors})
+      }
+      if(cluster.length!==count) continue
+      for(const {x,z,h,w,angle,colors} of cluster) plant(p,x,z,h,w,colors,angle)
+      occupied.push(...cluster)
+      planted+=count
+    }
   }
 }
 
@@ -777,55 +1062,16 @@ function windTurbine() {
 
 export function landscape() {
   const g=new Batch(),p=new Batch(),lights=new Batch()
-  const [south,axis,west,north,power,drive]=roads
-  const left=west.east_m!, right=307, top=-north.north_m!, bottom=-south.north_m!
-  const urban:number[]=[],streets:number[]=[]
+  const left=roads[2].east_m!,right=307,top=-roads[3].north_m!,bottom=-roads[0].north_m!
+  const urban:number[]=[]
   groundRect(urban,0,-.62,0,4800,4800)
   g.group.add(campusLawn(),groundMesh(urban,new T.MeshStandardMaterial({
     map:texture('urbanGround'),roughness:.98,envMapIntensity:.1
   })))
   p.group.add(windTurbine())
-  function road(name:string,x:number,z:number,w:number,d:number) {
-    const horizontal=w>d
-    const length=Math.max(w,d), width=Math.min(w,d)
-    const strip=(offset:number,y:number,size:number,color:string,pos=0,len=length)=>{
-      if(horizontal) g.box(x+pos,y,z+offset,len,.008,size,color)
-      else g.box(x+offset,y,z+pos,size,.008,len,color)
-    }
-    strip(0,.009,width+4,paving)
-    groundRect(streets,x,.022,z,w,d)
-    for(const s of sides) strip(s*(width/2-.38),.026,.14,white)
-    for(let t=-length/2+5;t<length/2-2;t+=8) strip(0,.027,.13,'#f4e6b3',t,3.6)
-    if(name) {
-      const signX=horizontal?x+length*.28:x-width/2-1
-      const signZ=horizontal?z-width/2-1:z+length*.33
-      p.box(signX,1.4,signZ,.09,2.8,.09,iron)
-      p.sign(name,signX,2.6,signZ+.08,3.6,.78,horizontal?0:Math.PI/2)
-    }
-  }
-  for(const s of sides) {
-    road(s<0?'花柏路':'玉柏路',0,s*352,960,15)
-    road(s<0?'水华路':'沪城环路',s*472,0,16,720)
-  }
-  road('尚电环路（西）',left,0,west.width_m_est,bottom-top)
-  road('尚电环路（东）',right,0,10,bottom-top)
-  for(const r of [north,south]) road(r.name,(left+right)/2,-r.north_m!,right-left+10,r.width_m_est)
-  road('电力大道',260,-power.north_m!,230,power.width_m_est)
-  road('动力大道',-101.5,-drive.north_m!,93,drive.width_m_est)
-  road('',-240,-drive.north_m!,96,drive.width_m_est)
-  road('',-199.8,265,9,174)
-  road('',167,-48.6,280,15)
-  entrances(g,streets,right,bottom)
-  g.group.add(groundMesh(streets,new T.MeshStandardMaterial({
-    color:asphalt,map:texture('asphalt'),roughness:.92,envMapIntensity:.18
-  })))
+  const clear=plantingClearance(pavingNetwork(g,p))
   gateDrive(g)
   eastPlaza(g,p)
-  g.box(0,.006,0,86,.01,82,paving)
-  g.box(-97.2,.011,207,15,.011,51,paving)
-  g.box(-104,.012,99,18,.01,144,paving)
-  g.box(axis.east_m!,.011,102,axis.width_m_est,.012,140,paving)
-  g.box(-13.5,.011,101,30,.012,82,paving)
   for(const s of sides) {
     g.box(-97.2+s*5.45,.02,207,.36,.005,51,'#939992')
     g.box(-13.5+s*7.8,.02,102,.36,.005,140,'#969d99')
@@ -847,40 +1093,29 @@ export function landscape() {
   cycleParking(p,rings)
   p.group.add(finishBatch(rings,'轮圈与篮圈',new T.MeshLambertMaterial(),new T.TorusGeometry(.44,.055,4,12)))
 
+  const occupied:{x:number,z:number}[]=[]
   let index=0
-  function plant(x:number,z:number,isLamp=false,clearance=2) {
-    if(Math.abs(x-riverX(z))<19 || buildings.some(b=>Math.abs(x-b.x)<b.w/2+clearance && Math.abs(z-b.z)<b.d/2+clearance)) return
-    if(sports.some(c=>Math.abs(x-c.x)<c.w/2+1 && Math.abs(z-c.z)<c.d/2+1)) return
-    if(x>-39 && x<14 && z>30 && z<184) return
-    if(route.slice(1).some((b,i)=>{
-      const a=route[i]
-      return x>=Math.min(a.x,b.x)-3 && x<=Math.max(a.x,b.x)+3 &&
-             z>=Math.min(a.z,b.z)-3 && z<=Math.max(a.z,b.z)+3
-    })) return
+  function avenueTree(x:number,z:number,isLamp=false) {
+    const size=4.35+Math.sin(++index*1.7)*.55
+    if(!clear(x,z,isLamp ? .2 : size*.6)) return
+    occupied.push({x,z})
     if(isLamp) return lamp(p,lights,x,z)
-    const size=4.6+Math.sin(++index*1.7)*.65
-    p.box(x,2,z,.33,4,.33,'#71503b')
-    const [shade,lit]=Math.abs(x-riverX(z))<38 ? ['#658747','#79944f'] :
-      (Math.abs(z-bottom)<10 || (x>134 && Math.abs(z+8.1)<16)) ?
-        ['#d7aa3c','#ecc24b'] : ['#416e3f','#507d44']
-    const angle=index*2.4, dx=size*.28*Math.cos(angle), dz=size*.28*Math.sin(angle)
-    p.add('crown',x,5.25,z,size*.88,size,size*.91,lit,angle)
-    p.add('rock',x+dx,4.22,z+dz,size*.76,size*.73,size*.67,shade,angle)
-    p.add('rock',x-dx,4.63,z-dz,size*.69,size*.78,size*.73,index%3?shade:lit,angle+1)
+    const colors=Math.abs(z-bottom)<12 || (x>134 && Math.abs(z+8.1)<18)?ginkgo:evergreen
+    plant(p,x,z,6.8+Math.sin(index*1.7)*.8,size,colors,index*2.4)
   }
   for(const s of sides) {
     for(let i=0;i<48;i++) {
       const x=left+8+i*10.2
-      for(const z of [bottom+s*9,top+s*9]) plant(x,z,i%5===2)
-      if(x>134) plant(x,-8.1+s*15,i%5===2)
+      for(const z of [bottom+s*10.5,top+s*10.5]) avenueTree(x,z,i%5===2)
+      if(x>134) avenueTree(x,-8.1+s*16.5,i%5===2)
     }
     for(let i=0;i<32;i++) {
-      for(const x of [left+s*9,right+s*9]) plant(x,-163+i*10.5,i%5===1)
+      for(const x of [left+s*10.5,right+s*10.5]) avenueTree(x,-163+i*10.5,i%5===1)
     }
-    // Only 8.1 m from the centreline to the dorm facades. Keep the trunks clear.
-    for(let i=0;i<7;i++) plant(-97.2+s*7.7,188+i*6,i%4===2,.3)
-    for(let i=0;i<8;i++) plant(-104+s*7.8,76+i*9)
+    for(let i=0;i<8;i++) avenueTree(-104+s*11.5,76+i*9)
   }
+  hedges(p,clear)
+  groves(p,clear,occupied)
   p.group.add(finishBatch(lights,'灯带',new T.MeshBasicMaterial()))
   return [g.finish('路网与冬涟河',false),p.finish('绿化、灯具与护栏')]
 }
