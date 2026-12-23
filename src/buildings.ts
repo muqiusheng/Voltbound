@@ -451,10 +451,13 @@ export function arcade() {
   }
   slabs.box(-13.5,5.3,128,34,1.2,16,sand)
   const lights=new Batch()
-  for(const z of [122,126,130,134]) {
-    m.box(-13.5,4.57,z,23.85,.26,.5,'#B5A594')
-    for(const x of [-21,-13.5,-6]) lights.box(x,4.43,z,5.4,.04,.16,'#FFE1AC')
+  function litBeam(z:number,underside:number) {
+    m.box(-13.5,underside-.02,z,23.85,.04,.5,'#B5A594')
+    for(const x of [-21,-13.5,-6]) lights.box(x,underside-.05,z,5.4,.02,.16,'#FFE1AC')
   }
+  for(const z of [122,126,130,134]) litBeam(z,4.7)
+  // P06 looks west under the lower gallery at z=105.
+  for(const z of [101,105,109]) litBeam(z,4.6)
   const strips=lights.finish('南连廊灯带',false)
   const warm=new T.MeshBasicMaterial()
   for(const mesh of strips.children) if(mesh instanceof T.InstancedMesh) mesh.material=warm

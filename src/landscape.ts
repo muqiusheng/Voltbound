@@ -4,7 +4,7 @@ import { metres, texture } from './textures.ts'
 import { collegeLink } from './footprints.ts'
 import { bay, buildings, bridges, courtFences, gymAnnex, sports, deckHeight, halfRiver, pools, river, riverX, roads, route, upperWalk, bridgePiers, bridgeStairs, flight, type Bridge } from './layout.ts'
 
-const asphalt='#505761', paving='#cecfc7', iron='#27393e', blue='#659ab6'
+const asphalt='#484F58', paving='#cecfc7', iron='#27393e', blue='#4B7085'
 const sides=[-1,1]
 const tau=Math.PI*2
 
@@ -333,31 +333,65 @@ function groundRect(vertices:number[],x:number,y:number,z:number,w:number,d:numb
   vertices.push(l,y,a,l,y,b,r,y,a, r,y,a,l,y,b,r,y,b)
 }
 
+function seededRandom(seed:number) {
+  return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+}
+
+function reach(from:number,to:number) {
+  return [[riverX(from),from],...river.filter(([,z])=>z>from && z<to),[riverX(to),to]]
+}
+
+function campusLawn() {
+  const vertices:number[]=[],colors:number[]=[],random=seededRandom(902)
+  // Shared corner tints break up the repeating 36 m texture at aerial distances.
+  const tints=Array.from({length:41*31},()=>.78+.31*random())
+  for(let j=0;j<30;j++) for(let i=0;i<40;i++) {
+    groundRect(vertices,i*24-468,0,j*24-348,24,24)
+    const k=j*41+i
+    for(const v of [k,k+41,k+1,k+1,k+41,k+42]) {
+      const t=tints[v]
+      colors.push(t,t,.3+.7*t)
+    }
+  }
+  // On the west bank the grass falls from the wall to the water (u_17).
+  for(const path of [reach(180,252),reach(270,342.5)]) for(let i=1;i<path.length;i++) {
+    const [a,b]=path[i-1], [x,z]=path[i]
+    const l=a-halfRiver,r=x-halfRiver
+    vertices.push(l-4,.32,b,r-4,.32,z,l,.05,b, l,.05,b,r-4,.32,z,r,.05,z)
+    for(let k=0;k<6;k++) colors.push(.46,.62,.48)
+  }
+  const lawn=groundMesh(vertices,new T.MeshStandardMaterial({
+    color:'#ffffff',map:texture('grass'),vertexColors:true,roughness:.98,metalness:0,envMapIntensity:.12
+  }))
+  lawn.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  return lawn
+}
+
 function waterways(ground:Batch, props:Batch, lights:Batch) {
   const normalMap=texture('waterNormal')
   normalMap?.repeat.set(1,1) // groundMesh already scales the world coordinates.
   const water=new T.MeshStandardMaterial({
-    color:'#2e7282',normalMap,normalScale:new T.Vector2(.08,.08),
-    roughness:.24,metalness:.14,envMapIntensity:.8
+    color:'#234E5C',normalMap,normalScale:new T.Vector2(.07,.07),
+    roughness:.22,metalness:.16,envMapIntensity:.85
   })
   // Stop all longitudinal strips at the bay mouths. Fill the crossing once,
   // at exactly the river level, without overlapping planes or interior curbs.
   const {west,east,halfDepth}=bay
-  function reach(from:number,to:number) {
-    return [[riverX(from),from],...river.filter(([,z])=>z>from && z<to),[riverX(to),to]]
-  }
   function ribbon(offsets:number[],width:number,y:number,material:T.Material) {
     const vertices:number[]=[]
     const end=material===water?halfDepth:halfDepth+.8
     // Omit the hidden strips under the two perimeter decks, even at far LOD.
     const reaches=[reach(river[0][1],-361.5),reach(-342.5,-end),
-      reach(end,342.5),reach(361.5,river[river.length-1][1])]
+      reach(end,180),reach(180,342.5),reach(361.5,river[river.length-1][1])]
     function quad(a:number,b:number,x:number,z:number,l:number,r:number) {
       vertices.push(a+l,y,b,x+l,y,z,a+r,y,b, a+r,y,b,x+l,y,z,x+r,y,z)
     }
     for(const path of reaches) for(let i=1;i<path.length;i++) {
       const [a,b]=path[i-1], [x,z]=path[i]
-      for(const o of offsets) quad(a,b,x,z,o-width/2,o+width/2)
+      for(const o of offsets) {
+        if(o<0 && b>=180) continue // Turf and rubble replace the south-west promenade.
+        quad(a,b,x,z,o-width/2,o+width/2)
+      }
     }
     if(material===water) {
       // Split both bay edges at the exact channel vertices (no T-junctions).
@@ -557,7 +591,7 @@ function farm(g:Batch,p:Batch) {
     const x=381+s*(44+1.3*Math.sin(i*2)), z=119+i*7.7
     const h=10+Math.cos(i*7+s)*2.2
     p.box(x,2,z,.34,4,.34,'#604738')
-    trees.box(x,h/2+1.9,z,4,h,4,i%3?'#9C5230':'#B5673B')
+    trees.box(x,h/2+1.9,z,4,h,4,i%3?'#8C472A':'#A85E36')
   }
   p.group.add(finishBatch(trees,'水杉林',new T.MeshLambertMaterial(),new T.ConeGeometry(.5,1,8)))
   // One instanced sign per college column, with a scalloped cloud silhouette.
@@ -745,11 +779,10 @@ export function landscape() {
   const g=new Batch(),p=new Batch(),lights=new Batch()
   const [south,axis,west,north,power,drive]=roads
   const left=west.east_m!, right=307, top=-north.north_m!, bottom=-south.north_m!
-  const lawns:number[]=[],streets:number[]=[]
-  groundRect(lawns,0,0,0,960,720)
-  groundRect(lawns,0,-.62,0,4800,4800)
-  g.group.add(groundMesh(lawns,new T.MeshStandardMaterial({
-    color:'#7FA262',map:texture('grass'),roughness:.94
+  const urban:number[]=[],streets:number[]=[]
+  groundRect(urban,0,-.62,0,4800,4800)
+  g.group.add(campusLawn(),groundMesh(urban,new T.MeshStandardMaterial({
+    map:texture('urbanGround'),roughness:.98,envMapIntensity:.1
   })))
   p.group.add(windTurbine())
   function road(name:string,x:number,z:number,w:number,d:number) {
@@ -784,7 +817,7 @@ export function landscape() {
   road('',167,-48.6,280,15)
   entrances(g,streets,right,bottom)
   g.group.add(groundMesh(streets,new T.MeshStandardMaterial({
-    color:asphalt,map:texture('asphalt'),roughness:.9
+    color:asphalt,map:texture('asphalt'),roughness:.92,envMapIntensity:.18
   })))
   gateDrive(g)
   eastPlaza(g,p)

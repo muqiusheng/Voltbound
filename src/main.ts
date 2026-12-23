@@ -18,7 +18,7 @@ const el=(id:string)=>document.getElementById(id)!
 const canvas=el('scene') as HTMLCanvasElement
 const renderer=new T.WebGLRenderer({canvas,antialias:true})
 renderer.toneMapping=T.ACESFilmicToneMapping
-renderer.toneMappingExposure=1.02
+renderer.toneMappingExposure=.95
 const scene=new T.Scene()
 const camera=new T.PerspectiveCamera(64,1,.08,2600)
 const player=new Player()
@@ -33,10 +33,10 @@ orbit.maxDistance=1900
 orbit.maxPolarAngle=Math.PI*.47
 orbit.screenSpacePanning=false
 const buildings=new T.Group()
-const fog=new T.Fog(0xd3e7ef,125,620)
+const fog=new T.Fog(0xcfe0ec,125,620)
 scene.fog=fog
 scene.background=new T.Color(0x91c9ef)
-const sun=new T.DirectionalLight(0xfff3dc,2.08)
+const sun=new T.DirectionalLight(0xfff2d8,2.25)
 sun.target.position.set(-45,0,119)
 sun.position.set(65,185,193)
 const sky=new T.Mesh(new T.SphereGeometry(2100,32,24),new T.ShaderMaterial({
@@ -86,7 +86,7 @@ sun.shadow.bias=-.0006
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
-scene.add(sky,new T.HemisphereLight(0xe2f3ff,0xe2d5c4,1.82),sun,sun.target,buildings,arcade(),...landscape())
+scene.add(sky,new T.HemisphereLight(0xd6ecff,0x8e9682,1.18),sun,sun.target,buildings,arcade(),...landscape())
 const windRotor=scene.getObjectByName('wind_rotor')!
 function resize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5))
