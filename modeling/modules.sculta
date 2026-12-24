@@ -1,0 +1,18 @@
+# Metres, Z up. Sculta exports Y up. Local facade looks south (+Z in glTF).
+unit = box(1,1,1)
+# Three lights in each library bay, eight storeys high
+lights = box(.91,.12,2.91,at=(-1.01,0,1.72)) | array(3,(1.01,0,0)) | array(8,(0,0,3.5))
+transoms = box(2.97,.09,.07,at=(0,0,2.43)) | array(8,(0,0,3.5))
+# Glazed double doors and three jambs
+doors = box(1.12,.10,2.7,at=(-.60,0,1.35)) | array(2,(1.2,0,0))
+jambs = box(.08,.17,2.72,at=(-1.2,0,1.36)) | array(3,(1.2,0,0))
+# Gate end and long colonnade
+ribs = box(.52,1.05,6.78,at=(-2.1,0,4.13)) | array(6,(.84,0,0))
+columns = box(1.05,1.28,7.35,at=(-10.5,0,3.675)) | array(7,(3.5,0,0))
+# Dorm window surrounds, AC vents and stacked balcony fronts
+sashes = box(.083,.13,1.94,at=(-.79,0,1.53)) | array(3,(.79,0,0)) | array(6,(0,0,3.15))
+vents = box(.66,.035,.055,at=(0,0,.75)) | array(4,(0,0,.12)) | array(6,(0,0,3.15))
+rails = box(3.44,.19,.8,at=(0,0,.47)) | array(6,(0,0,3.15))
+# Campus technology block
+fins = box(.42,.68,6.53,at=(-12,0,0)) | array(11,(2.4,0,0))
+ribbon = box(.085,.16,2.68,at=(-10,0,1.9)) | array(9,(2.5,0,0)) | array(5,(0,0,3.9))

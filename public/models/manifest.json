@@ -1,0 +1,16 @@
+{
+  "models": {
+    "D2": "D2_gym.glb",
+    "AIR_DOME": "AIR_DOME_gym.glb",
+    "A0": "A0_tuwen_center.glb",
+    "G1": "G1_gate_1.glb",
+    "A1": "A1_teaching_1.glb",
+    "A2": "A2_teaching_2.glb",
+    "A3": "A3_teaching_3.glb",
+    "C1": "C1_dorm_1.glb",
+    "C2": "C2_dorm_2.glb",
+    "C10": "C10_canteen_1.glb",
+    "B4": "B4_activity_center.glb",
+    "P3_TECH": "P3_TECH_power_tech.glb"
+  }
+}

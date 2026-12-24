@@ -1,0 +1,1532 @@
+{
+  "project": "上电·临港漫游",
+  "version": "Phase 2-1",
+  "date": "2026-12-22",
+  "coordinate_system": {
+    "units": "meters",
+    "origin": "A0 图文信息中心几何中心 (east_m=0, north_m=0)",
+    "north_axis": "+north_m (Three.js -Z)",
+    "east_axis": "+east_m (Three.js +X)",
+    "up_axis": "+Y",
+    "calibration_source": "ref2_orienteering_map_native.jpeg (1088x771) printed 0-50m-100m scale bar (74px = 100m -> 1.35 m/px), cross-checked against D3 400m athletics track (132px x 67px -> 178m x 90.5m, <=3% error)",
+    "campus_extent_est_m": {
+      "east_west": 870,
+      "north_south": 640
+    },
+    "gps_reference_approx": {
+      "lat": 30.9023,
+      "lon": 121.8918,
+      "address": "上海市浦东新区沪城环路1851号"
+    }
+  },
+  "buildings": [
+    {
+      "id": "A0",
+      "name": "图文信息中心（图书馆）",
+      "category": "landmark_showcase",
+      "center": {
+        "east_m": 0,
+        "north_m": 0,
+        "threejs_x": 0,
+        "threejs_z": 0,
+        "map_px": [
+          636,
+          372
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 72.9,
+        "depth_ns": 64.8
+      },
+      "floors": "11层(1-8图书馆/9现教马院/10-11职能部门)",
+      "height_m_est": 44,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "东门5级浅灰台阶、两根方柱，无挑棚。炭褐色穿孔裙房，暖米灰双耳塔、中央冷白发光校徽校名。",
+      "reference_images": [
+        "ref3_tuwen_center_2026.png",
+        "sup8_tuwen_2025_11.jpg",
+        "sup9_tuwen_2026_a.jpg",
+        "sup11_tuwen_2026_c.jpg",
+        "sup3_jjc_aerial.jpg"
+      ],
+      "reference_video_frames": [
+        "v1/v1_t050.jpg",
+        "v1/v1_t080.jpg",
+        "v2/v2_t035.jpg",
+        "v2/v2_t050.jpg"
+      ]
+    },
+    {
+      "id": "A1",
+      "name": "一号公共教学楼",
+      "category": "teaching",
+      "center": {
+        "east_m": -147.2,
+        "north_m": -97.2,
+        "threejs_x": -147.2,
+        "threejs_z": 97.2,
+        "map_px": [
+          527,
+          444
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 64.8,
+        "depth_ns": 51.3
+      },
+      "floors": "4层(实景核实)",
+      "height_m_est": 16.5,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "独立四层闭合回字楼，浅青灰砖，东西薄雨棚和①角标。",
+      "reference_images": [
+        "sup6_teaching_bldg_2026.jpg",
+        "sup3_jjc_aerial.jpg",
+        "sup16_night_view_2025.jpg"
+      ],
+      "reference_video_frames": [
+        "v1/v1_t290.jpg",
+        "v2/v2_t095.jpg",
+        "v2/v2_t200.jpg"
+      ]
+    },
+    {
+      "id": "A2",
+      "name": "二号公共教学楼",
+      "category": "teaching_target",
+      "center": {
+        "east_m": -60.8,
+        "north_m": -97.2,
+        "threejs_x": -60.8,
+        "threejs_z": 97.2,
+        "map_px": [
+          591,
+          444
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 64.8,
+        "depth_ns": 51.3
+      },
+      "floors": "4层，局部5层角塔",
+      "height_m_est": 16.5,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "朝东开口三翼，东南五层角塔。中轴入口平地，南侧暖沙灰风雨廊，中北段玻璃连廊及校史馆。",
+      "reference_images": [
+        "sup6_teaching_bldg_2026.jpg",
+        "sup3_jjc_aerial.jpg",
+        "sup16_night_view_2025.jpg"
+      ],
+      "reference_video_frames": [
+        "v2/v2_t095.jpg",
+        "v2/v2_t200.jpg",
+        "v1/v1_t050.jpg"
+      ]
+    },
+    {
+      "id": "A3",
+      "name": "三号公共教学楼",
+      "category": "teaching",
+      "center": {
+        "east_m": 33.8,
+        "north_m": -97.2,
+        "threejs_x": 33.8,
+        "threejs_z": 97.2,
+        "map_px": [
+          661,
+          444
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 64.8,
+        "depth_ns": 51.3
+      },
+      "floors": "4层，局部5层角塔",
+      "height_m_est": 16.5,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "朝西开口三翼，西南五层角塔。与A2围合公共教学楼中轴。",
+      "reference_images": [
+        "sup6_teaching_bldg_2026.jpg",
+        "sup3_jjc_aerial.jpg",
+        "sup16_night_view_2025.jpg"
+      ],
+      "reference_video_frames": [
+        "v1/v1_t110.jpg",
+        "v2/v2_t035.jpg",
+        "v2/v2_t095.jpg",
+        "v2/v2_t200.jpg"
+      ]
+    },
+    {
+      "id": "A6",
+      "name": "能机学院（5层含电气/自动化/体育部）",
+      "category": "college",
+      "center": {
+        "east_m": -60.8,
+        "north_m": 116.1,
+        "threejs_x": -60.8,
+        "threejs_z": -116.1,
+        "map_px": [
+          591,
+          286
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 64.8,
+        "depth_ns": 56.7
+      },
+      "floors": "5层(图例核实)",
+      "height_m_est": 21,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "朝东开口，第三层长窗，暖棕灰双排柱廊与三级台阶。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "A7",
+      "name": "学术交流及学生事务中心（学术楼）",
+      "category": "academic",
+      "center": {
+        "east_m": 35.1,
+        "north_m": 116.1,
+        "threejs_x": 35.1,
+        "threejs_z": -116.1,
+        "map_px": [
+          662,
+          286
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 64.8,
+        "depth_ns": 56.7
+      },
+      "floors": "3层",
+      "height_m_est": 13,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "偏北天井，东南实墙，浅灰竖百叶和东端玻璃门厅。",
+      "reference_images": [
+        "ref1_campus_map_2025.png",
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "A8",
+      "name": "第二食堂",
+      "category": "canteen",
+      "center": {
+        "east_m": 106.7,
+        "north_m": 116.1,
+        "threejs_x": 106.7,
+        "threejs_z": -116.1,
+        "map_px": [
+          715,
+          286
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 45.9,
+        "depth_ns": 45.9
+      },
+      "floors": "3层",
+      "height_m_est": 13,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "暖米灰L形楼，转角挑空露台，底层内退商铺。",
+      "reference_images": [
+        "sup1_xxgk_campus_map.png"
+      ]
+    },
+    {
+      "id": "B1",
+      "name": "经管/外语学院（5层国交学院）",
+      "category": "college",
+      "center": {
+        "east_m": 355.1,
+        "north_m": 75.6,
+        "threejs_x": 355.1,
+        "threejs_z": -75.6,
+        "map_px": [
+          899,
+          316
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 54,
+        "depth_ns": 59.4
+      },
+      "floors": "4-5层(图例示5层)",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "暖灰三翼院落，东翼石廊连接1号门北侧。",
+      "reference_images": [
+        "sup5_gate1_2025.jpg",
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "数理学院",
+      "category": "college",
+      "center": {
+        "east_m": 355.1,
+        "north_m": -54,
+        "threejs_x": 355.1,
+        "threejs_z": 54,
+        "map_px": [
+          899,
+          412
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 54,
+        "depth_ns": 59.4
+      },
+      "floors": "4-3-5层",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "四、三、五层退台组合，数理学院及马克思主义学院门牌，东翼石廊连接1号门南侧。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "B3",
+      "name": "人工智能学部",
+      "category": "college",
+      "center": {
+        "east_m": 253.8,
+        "north_m": -70.2,
+        "threejs_x": 253.8,
+        "threejs_z": 70.2,
+        "map_px": [
+          824,
+          424
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 56.7,
+        "depth_ns": 64.8
+      },
+      "floors": "5层",
+      "height_m_est": 21,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "朝西开口五层U形，中灰砖，内院方厅，四级台阶及三跨通高玻璃入口。",
+      "reference_images": [
+        "sup7_suep_sign_2026.jpg",
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "B4",
+      "name": "学生活动中心",
+      "category": "landmark",
+      "center": {
+        "east_m": 187.7,
+        "north_m": -58.1,
+        "threejs_x": 187.7,
+        "threejs_z": 58.1,
+        "map_px": [
+          775,
+          415
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 48.6,
+        "depth_ns": 48.6
+      },
+      "floors": "3-4层折面剧场+2层附楼",
+      "height_m_est": 15,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "沿河斜切红陶挂板折面，西侧三角幕墙及四级石阶，灰白坡顶、三个天窗和后退肋条台塔。",
+      "reference_images": [
+        "sup15_activity_center_b4_2025.jpg",
+        "sup16_night_view_2025.jpg",
+        "sup3_jjc_aerial.jpg"
+      ],
+      "reference_video_frames": [
+        "v2/v2_t065.jpg",
+        "v1/v1_t110.jpg",
+        "v1/v1_t185.jpg"
+      ]
+    },
+    {
+      "id": "B5",
+      "name": "环化学院",
+      "category": "college",
+      "center": {
+        "east_m": 363.2,
+        "north_m": 189,
+        "threejs_x": 363.2,
+        "threejs_z": -189,
+        "map_px": [
+          905,
+          232
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 59.4,
+        "depth_ns": 51.3
+      },
+      "floors": "5层",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "五层中暖灰砖开口院落。",
+      "reference_images": [
+        "sup1_xxgk_campus_map.png"
+      ]
+    },
+    {
+      "id": "B6",
+      "name": "留学生/教师宿舍",
+      "category": "dorm",
+      "center": {
+        "east_m": 282.2,
+        "north_m": 216,
+        "threejs_x": 282.2,
+        "threejs_z": -216,
+        "map_px": [
+          845,
+          212
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 45.9,
+        "depth_ns": 37.8
+      },
+      "floors": "6层",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "六层浅灰白L形折角楼。",
+      "reference_images": [
+        "sup1_xxgk_campus_map.png"
+      ]
+    },
+    {
+      "id": "C1",
+      "name": "一号学生公寓",
+      "category": "dorm_start",
+      "center": {
+        "east_m": -137.7,
+        "north_m": -221.4,
+        "threejs_x": -137.7,
+        "threejs_z": 221.4,
+        "map_px": [
+          534,
+          536
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 64.8,
+        "depth_ns": 56.7
+      },
+      "floors": "6层，西翼中段3层",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "向东开口三翼，西立面6-3-6，暖褐灰砖，西门无挑棚，四根暖橙灯柱，屋顶光伏。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg",
+        "sup15_activity_center_b4_2025.jpg"
+      ],
+      "reference_video_frames": [
+        "v1/v1_t290.jpg",
+        "v2/v2_t095.jpg",
+        "v2/v2_t200.jpg"
+      ]
+    },
+    {
+      "id": "C2",
+      "name": "二号学生公寓",
+      "category": "dorm_start",
+      "center": {
+        "east_m": -56.7,
+        "north_m": -221.4,
+        "threejs_x": -56.7,
+        "threejs_z": 221.4,
+        "map_px": [
+          594,
+          536
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 64.8,
+        "depth_ns": 56.7
+      },
+      "floors": "6层",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "向西开口三翼，暖褐灰砖，深褐灰通长门楣无挑棚，屋顶光伏。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg",
+        "sup15_activity_center_b4_2025.jpg"
+      ],
+      "reference_video_frames": [
+        "v1/v1_t290.jpg",
+        "v2/v2_t095.jpg",
+        "v2/v2_t200.jpg"
+      ]
+    },
+    {
+      "id": "C3",
+      "name": "三号学生公寓",
+      "category": "dorm",
+      "center": {
+        "east_m": -99.9,
+        "north_m": -288.9,
+        "threejs_x": -99.9,
+        "threejs_z": 288.9,
+        "map_px": [
+          562,
+          586
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 83.7,
+        "depth_ns": 21.6
+      },
+      "floors": "6层(女生公寓)",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "长条板楼，六层暖褐灰砖、灰白内凹阳台，四级台阶、折返坡道与雾蓝灰竖牌。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "C4",
+      "name": "四号学生公寓",
+      "category": "dorm_highrise",
+      "center": {
+        "east_m": 5.4,
+        "north_m": -288.9,
+        "threejs_x": 5.4,
+        "threejs_z": 288.9,
+        "map_px": [
+          640,
+          586
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 43.2,
+        "depth_ns": 21.6
+      },
+      "floors": "12层高层(女生公寓)",
+      "height_m_est": 38,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "十二层板楼，米灰与暖深灰横向分色山墙、单列方形楼梯窗。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg",
+        "sup16_night_view_2025.jpg"
+      ]
+    },
+    {
+      "id": "C5",
+      "name": "五号学生公寓",
+      "category": "dorm_highrise",
+      "center": {
+        "east_m": 126.9,
+        "north_m": -288.9,
+        "threejs_x": 126.9,
+        "threejs_z": 288.9,
+        "map_px": [
+          730,
+          586
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 40.5,
+        "depth_ns": 21.6
+      },
+      "floors": "12层高层(女生公寓)",
+      "height_m_est": 38,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "十二层板楼，米灰与暖深灰横向分色山墙、单列方形楼梯窗。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg",
+        "sup16_night_view_2025.jpg"
+      ]
+    },
+    {
+      "id": "C6",
+      "name": "六号学生公寓",
+      "category": "dorm",
+      "center": {
+        "east_m": 189,
+        "north_m": -288.9,
+        "threejs_x": 189,
+        "threejs_z": 288.9,
+        "map_px": [
+          776,
+          586
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 45.9,
+        "depth_ns": 21.6
+      },
+      "floors": "6层(估算)",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "长条板楼，六层暖褐灰砖、灰白内凹阳台，四级台阶、折返坡道与雾蓝灰竖牌。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "C7",
+      "name": "七号学生公寓",
+      "category": "dorm_highrise",
+      "center": {
+        "east_m": 270,
+        "north_m": -288.9,
+        "threejs_x": 270,
+        "threejs_z": 288.9,
+        "map_px": [
+          836,
+          586
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 45.9,
+        "depth_ns": 21.6
+      },
+      "floors": "12层高层",
+      "height_m_est": 38,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "十二层板楼，米灰与暖深灰横向分色山墙、单列方形楼梯窗。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "C8",
+      "name": "八号学生公寓",
+      "category": "dorm_alt_start",
+      "center": {
+        "east_m": 189,
+        "north_m": -221.4,
+        "threejs_x": 189,
+        "threejs_z": 221.4,
+        "map_px": [
+          776,
+          536
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 56.7,
+        "depth_ns": 56.7
+      },
+      "floors": "6层(男生公寓)",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "向东开口三翼，六层暖褐灰砖、灰白内凹阳台，四级台阶、折返坡道与雾蓝灰竖牌。",
+      "reference_images": [
+        "sup15_activity_center_b4_2025.jpg",
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "C9",
+      "name": "九号学生公寓",
+      "category": "dorm",
+      "center": {
+        "east_m": 253.8,
+        "north_m": -221.4,
+        "threejs_x": 253.8,
+        "threejs_z": 221.4,
+        "map_px": [
+          824,
+          536
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 56.7,
+        "depth_ns": 56.7
+      },
+      "floors": "6层(男生公寓)",
+      "height_m_est": 20,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "向西开口三翼，六层暖褐灰砖、灰白内凹阳台，四级台阶、折返坡道与雾蓝灰竖牌。",
+      "reference_images": [
+        "sup3_jjc_aerial.jpg"
+      ]
+    },
+    {
+      "id": "C10",
+      "name": "第一食堂",
+      "category": "canteen_landmark",
+      "center": {
+        "east_m": 24.3,
+        "north_m": -221.4,
+        "threejs_x": 24.3,
+        "threejs_z": 221.4,
+        "map_px": [
+          654,
+          536
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 51.3,
+        "depth_ns": 56.7
+      },
+      "floors": "3层",
+      "height_m_est": 13.5,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "东侧沿河斜切梯形，西侧玻璃外廊、外梯和九扇窄窗。屋顶东光伏、西排风设备。",
+      "reference_images": [
+        "ref1_campus_map_2025.png",
+        "ref2_orienteering_map_native.jpeg"
+      ],
+      "reference_video_frames": [
+        "v2/v2_t095.jpg",
+        "v2/v2_t200.jpg"
+      ]
+    },
+    {
+      "id": "C11",
+      "name": "卫生所（2层后勤处）",
+      "category": "service",
+      "center": {
+        "east_m": 135,
+        "north_m": -232.2,
+        "threejs_x": 135,
+        "threejs_z": 232.2,
+        "map_px": [
+          736,
+          544
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 29.7,
+        "depth_ns": 35.1
+      },
+      "floors": "2层(图例核实)",
+      "height_m_est": 9,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "两层暖浅灰回字楼，中央小天井。",
+      "reference_images": [
+        "sup1_xxgk_campus_map.png"
+      ]
+    },
+    {
+      "id": "D2",
+      "name": "综合体育馆",
+      "category": "sports",
+      "center": {
+        "east_m": -280.8,
+        "north_m": -278.1,
+        "threejs_x": -280.8,
+        "threejs_z": 278.1,
+        "map_px": [
+          428,
+          578
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 72.9,
+        "depth_ns": 45.9
+      },
+      "floors": "大跨度场馆",
+      "height_m_est": 17,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "大跨度暖灰石材体育馆，梯形翼墙、深灰百叶顶冠及首层玻璃门廊。",
+      "reference_images": [
+        "ref1_campus_map_2025.png",
+        "ref2_orienteering_map_native.jpeg"
+      ]
+    },
+    {
+      "id": "D3",
+      "name": "体育场看台及400米标准大操场",
+      "category": "sports_landmark",
+      "center": {
+        "east_m": -248.4,
+        "north_m": -144.5,
+        "threejs_x": -248.4,
+        "threejs_z": 144.5,
+        "map_px": [
+          452,
+          479
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 90.5,
+        "depth_ns": 178.2
+      },
+      "floors": "看台+400m标准跑道",
+      "height_m_est": 10,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "西侧独立长看台，三处后凸入口，黄、灰白、粉红分区座椅。",
+      "reference_images": [
+        "ref2_orienteering_map_native.jpeg",
+        "sup6_teaching_bldg_2026.jpg"
+      ]
+    },
+    {
+      "id": "E2",
+      "name": "创新创业工程训练中心",
+      "category": "engineering",
+      "center": {
+        "east_m": -392.9,
+        "north_m": -27,
+        "threejs_x": -392.9,
+        "threejs_z": 27,
+        "map_px": [
+          345,
+          392
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 45.9,
+        "depth_ns": 64.8
+      },
+      "floors": "约3-4层(估算)",
+      "height_m_est": 16,
+      "height_confidence": "推测",
+      "facade_notes": "校园最西侧远景体量",
+      "reference_images": [
+        "sup1_xxgk_campus_map.png"
+      ]
+    },
+    {
+      "id": "E3",
+      "name": "能源中心/动力馆",
+      "category": "engineering",
+      "center": {
+        "east_m": -383.4,
+        "north_m": 86.4,
+        "threejs_x": -383.4,
+        "threejs_z": -86.4,
+        "map_px": [
+          352,
+          308
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 45.9,
+        "depth_ns": 64.8
+      },
+      "floors": "约3-4层(估算)",
+      "height_m_est": 16,
+      "height_confidence": "推测",
+      "facade_notes": "校园西北侧远景体量",
+      "reference_images": [
+        "sup1_xxgk_campus_map.png"
+      ]
+    },
+    {
+      "id": "P3_TECH",
+      "name": "电力科技大楼（三期新建）",
+      "category": "phase3_new",
+      "center": {
+        "east_m": -149.9,
+        "north_m": 32.4,
+        "threejs_x": -149.9,
+        "threejs_z": -32.4,
+        "map_px": [
+          525,
+          348
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 75.6,
+        "depth_ns": 159.3
+      },
+      "floors": "9层（4层裙房+上部3座5层东西向板式塔楼，航拍已核实）",
+      "height_m_est": 36,
+      "height_confidence": "已核实建成形态（v2@00:05.0）",
+      "facade_notes": "【2026-09-20建成定妆】围挡已拆、已投入使用；南北两组4层裙房（1层白灰柱廊、2层深灰凹窗带、3-4层白框内嵌高饱和暗红竖向格栅，北栋西底带暗红实墙体块）+ 中部3-4层双层架空空中连廊 + 屋面之上3座5层东西向平行板塔（北2南1，白灰铝板+深炭灰幕墙+红竖边条）；西环路已硬化通车，西偏南篮球场停满汽车，西偏北留一小块红围挡裸土空地。",
+      "reference_images": [
+        "ref1_campus_map_2025.png"
+      ],
+      "reference_video_frames": [
+        "v2/v2_t050.jpg",
+        "v2/v2_t080.jpg",
+        "v2/v2_t095.jpg",
+        "v1/v1_t050.jpg"
+      ]
+    },
+    {
+      "id": "G1",
+      "name": "临港校区1号门（主校门）",
+      "category": "gate_showcase",
+      "center": {
+        "east_m": 430.7,
+        "north_m": 8.1,
+        "threejs_x": 430.7,
+        "threejs_z": -8.1,
+        "map_px": [
+          955,
+          366
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 27,
+        "depth_ns": 43.2
+      },
+      "floors": "中岛景墙+双侧2层柱廊+6肋端头",
+      "height_m_est": 8.5,
+      "height_confidence": "已核实形态/高度估算",
+      "facade_notes": "【全角度已齐备】无传统牌楼，居中为浅灰花岗岩长条校名矮墙（深蓝书法体“上海电力大学”）+ 前置红黄草花拼字“SUEP”半椭圆花坛 + 两侧对称电动伸缩门、红白道闸、白灰岗亭、北侧蓝遮阳棚 + 左右紧夹2层灰石柱廊与6肋端头及4层B1/B2学院楼；门内正对模纹绿岛与“务实致用 明理致远”红字校训巨石广场。",
+      "reference_images": [
+        "sup5_gate1_2025.jpg",
+        "sup3_jjc_aerial.jpg"
+      ],
+      "reference_video_frames": [
+        "v2/v2_t005.jpg",
+        "v1/v1_t005.jpg",
+        "v2/v2_t080.jpg"
+      ]
+    },
+    {
+      "id": "G3",
+      "name": "临港校区3号门（南门）",
+      "category": "gate",
+      "center": {
+        "east_m": -199.8,
+        "north_m": -318.6,
+        "threejs_x": -199.8,
+        "threejs_z": 318.6,
+        "map_px": [
+          488,
+          608
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 21.6,
+        "depth_ns": 16.2
+      },
+      "floors": "1层",
+      "height_m_est": 3.6,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "玉柏路西，平安屋和银灰伸缩门，无门楼顶棚。",
+      "reference_images": [
+        "ref1_campus_map_2025.png"
+      ]
+    },
+    {
+      "id": "P3_DORM_NORTH",
+      "name": "十号宿舍",
+      "category": "phase3_dorm",
+      "center": {
+        "east_m": 25,
+        "north_m": 245,
+        "threejs_x": 25,
+        "threejs_z": -245,
+        "map_px": [
+          655,
+          190
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 85,
+        "depth_ns": 45
+      },
+      "floors": "12层双塔",
+      "height_m_est": 42,
+      "height_confidence": "二轮轮廓及实拍审计，高度估算",
+      "facade_notes": "花柏路南侧，暖白框与深灰错落像素方格双塔。",
+      "reference_images": [
+        "ref1_campus_map_2025.png"
+      ],
+      "reference_video_frames": [
+        "v1/v1_t155.jpg",
+        "v2/v2_t200.jpg"
+      ]
+    },
+    {
+      "id": "AIR_DOME",
+      "name": "气膜体育馆",
+      "category": "sports",
+      "center": {
+        "east_m": -248,
+        "north_m": 35,
+        "threejs_x": -248,
+        "threejs_z": -35,
+        "map_px": [
+          452,
+          346
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 58,
+        "depth_ns": 42
+      },
+      "floors": "1层",
+      "height_m_est": 17,
+      "height_confidence": "位置与尺寸估算",
+      "facade_notes": "白色半椭球气膜与深灰菱形钢索。",
+      "reference_images": [
+        "round2_amap/amap_1.jpg"
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "临港校区2号门",
+      "category": "gate",
+      "center": {
+        "east_m": 324,
+        "north_m": -318.6,
+        "threejs_x": 324,
+        "threejs_z": 318.6,
+        "map_px": [
+          876,
+          608
+        ]
+      },
+      "footprint_m": {
+        "width_ew": 24,
+        "depth_ns": 10
+      },
+      "floors": "1层",
+      "height_m_est": 4,
+      "height_confidence": "位置与尺寸估算",
+      "facade_notes": "玉柏路东，灯柱、黑圆盘铁门、玻璃岗亭和红白道闸，无门楼顶棚。",
+      "reference_images": [
+        "round2_amap/amap_2.jpg"
+      ]
+    }
+  ],
+  "primary_candidate_route": {
+    "id": "ROUTE_MAIN_V1",
+    "name": "C1/C2学生公寓 → 尚电环路(南) → 中央南北轴线 → A2二号公共教学楼",
+    "total_distance_m": 215.6,
+    "walk_time_sec_est": 160,
+    "run_time_sec_est": 67,
+    "waypoints": [
+      {
+        "point_id": "P01",
+        "building_or_junction": "C1/C2 一号与二号学生公寓共享中庭北口（起点）",
+        "heading": "正北 (N, 0°)",
+        "coords": {
+          "east_m": -97.2,
+          "north_m": -221.4,
+          "threejs_x": -97.2,
+          "threejs_z": 221.4,
+          "map_px": [
+            564,
+            536
+          ]
+        },
+        "seg_m": 0,
+        "cum_m": 0,
+        "confidence": "需现场确认（平面通道已核实，具体刷卡门厅位置待拍）"
+      },
+      {
+        "point_id": "P02",
+        "building_or_junction": "尚电环路（南）与 C1/C2 北出入口丁字路口",
+        "heading": "由北右转正东 (E, 90°)",
+        "coords": {
+          "east_m": -97.2,
+          "north_m": -176.9,
+          "threejs_x": -97.2,
+          "threejs_z": 176.9,
+          "map_px": [
+            564,
+            503
+          ]
+        },
+        "seg_m": 44.6,
+        "cum_m": 44.6,
+        "confidence": "已核实（2023定向图与2025招聘会路线双图覆盖）",
+        "landmark_update": "正对A1/A2之间暖灯圆形绿地小广场（v2@00:20.0）"
+      },
+      {
+        "point_id": "P03",
+        "building_or_junction": "尚电环路（南）C2 二号公寓与 A2 二号公教楼之间直行段",
+        "heading": "正东 (E, 90°)",
+        "coords": {
+          "east_m": -56.7,
+          "north_m": -176.9,
+          "threejs_x": -56.7,
+          "threejs_z": 176.9,
+          "map_px": [
+            594,
+            503
+          ]
+        },
+        "seg_m": 40.5,
+        "cum_m": 85.1,
+        "confidence": "已核实（双图覆盖，沿途铺装与绿化细节为推测）"
+      },
+      {
+        "point_id": "P04",
+        "building_or_junction": "尚电环路（南）× 中央南北步行轴线十字路口（C10 第一食堂西北角）",
+        "heading": "由东左转正北 (N, 0°)",
+        "coords": {
+          "east_m": -13.5,
+          "north_m": -176.9,
+          "threejs_x": -13.5,
+          "threejs_z": 176.9,
+          "map_px": [
+            626,
+            503
+          ]
+        },
+        "seg_m": 43.2,
+        "cum_m": 128.3,
+        "confidence": "已核实（关键转弯节点，2023/2025双图均在此向北转向）",
+        "landmark_update": "左转正对A2-A3南向宽大单层平顶风雨连廊门厅与圆形花坛前广场，上方跨接2层玻璃连廊，右前方为3层深灰玻璃C10第一食堂（v2@00:09.5, 00:20.0）"
+      },
+      {
+        "point_id": "P05",
+        "building_or_junction": "中央南北步行轴线（A2 与 A3 公共教学楼之间步行道）",
+        "heading": "正北 (N, 0°)",
+        "coords": {
+          "east_m": -13.5,
+          "north_m": -108,
+          "threejs_x": -13.5,
+          "threejs_z": 108,
+          "map_px": [
+            626,
+            452
+          ]
+        },
+        "seg_m": 68.9,
+        "cum_m": 197.2,
+        "confidence": "已核实（双图验证畅通，正前方可见A0图文信息中心）"
+      },
+      {
+        "point_id": "P06",
+        "building_or_junction": "A2 二号公共教学楼东侧中轴入口（终点）",
+        "heading": "由北左转正西进楼 (W, 270°)",
+        "coords": {
+          "east_m": -28.4,
+          "north_m": -97.2,
+          "threejs_x": -28.4,
+          "threejs_z": 97.2,
+          "map_px": [
+            615,
+            444
+          ]
+        },
+        "seg_m": 18.4,
+        "cum_m": 215.6,
+        "confidence": "u_35 确认中轴平地入口"
+      }
+    ]
+  },
+  "alternative_route_cross_river": {
+    "id": "ROUTE_ALT_RIVER_V1",
+    "name": "C8八号学生公寓 → 尚电环路(南)跨冬涟河桥 → 中央南北轴线 → A3三号公共教学楼",
+    "total_distance_m": 304.7,
+    "walk_time_sec_est": 226,
+    "run_time_sec_est": 95,
+    "waypoints": [
+      {
+        "point_id": "B01",
+        "building_or_junction": "C8 八号学生公寓北侧出口（备选跨河起点）",
+        "heading": "正北 (N, 0°)",
+        "coords": {
+          "east_m": 189,
+          "north_m": -191.7,
+          "threejs_x": 189,
+          "threejs_z": 191.7,
+          "map_px": [
+            776,
+            514
+          ]
+        },
+        "seg_m": 0,
+        "cum_m": 0
+      },
+      {
+        "point_id": "B02",
+        "building_or_junction": "尚电环路（南）C8/C11 北侧路段",
+        "heading": "左转正西 (W, 270°)",
+        "coords": {
+          "east_m": 189,
+          "north_m": -176.9,
+          "threejs_x": 189,
+          "threejs_z": 176.9,
+          "map_px": [
+            776,
+            503
+          ]
+        },
+        "seg_m": 14.9,
+        "cum_m": 14.9
+      },
+      {
+        "point_id": "B03",
+        "building_or_junction": "尚电环路（南）冬涟河跨河桥",
+        "heading": "正西过桥 (W, 270°)",
+        "coords": {
+          "east_m": 89.1,
+          "north_m": -176.9,
+          "threejs_x": 89.1,
+          "threejs_z": 176.9,
+          "map_px": [
+            702,
+            503
+          ]
+        },
+        "seg_m": 99.9,
+        "cum_m": 114.8
+      },
+      {
+        "point_id": "B04",
+        "building_or_junction": "尚电环路（南）× 中央南北步行轴线十字路口（C10 西北角）",
+        "heading": "右转正北 (N, 0°)",
+        "coords": {
+          "east_m": -13.5,
+          "north_m": -176.9,
+          "threejs_x": -13.5,
+          "threejs_z": 176.9,
+          "map_px": [
+            626,
+            503
+          ]
+        },
+        "seg_m": 102.6,
+        "cum_m": 217.4
+      },
+      {
+        "point_id": "B05",
+        "building_or_junction": "中央南北步行轴线（A2/A3 之间）",
+        "heading": "正北 (N, 0°)",
+        "coords": {
+          "east_m": -13.5,
+          "north_m": -108,
+          "threejs_x": -13.5,
+          "threejs_z": 108,
+          "map_px": [
+            626,
+            452
+          ]
+        },
+        "seg_m": 68.9,
+        "cum_m": 286.3
+      },
+      {
+        "point_id": "B06",
+        "building_or_junction": "A3 三号公共教学楼西侧中轴入口（备选终点）",
+        "heading": "右转正东进楼 (E, 90°)",
+        "coords": {
+          "east_m": 1.4,
+          "north_m": -97.2,
+          "threejs_x": 1.4,
+          "threejs_z": 97.2,
+          "map_px": [
+            637,
+            444
+          ]
+        },
+        "seg_m": 18.4,
+        "cum_m": 304.7
+      }
+    ]
+  },
+  "water_and_roads": {
+    "donglian_river_centerline": [
+      {
+        "east_m": 178.2,
+        "north_m": 326.7,
+        "threejs_x": 178.2,
+        "threejs_z": -326.7,
+        "map_px": [
+          768,
+          130
+        ]
+      },
+      {
+        "east_m": 118.8,
+        "north_m": 137.7,
+        "threejs_x": 118.8,
+        "threejs_z": -137.7,
+        "map_px": [
+          724,
+          270
+        ]
+      },
+      {
+        "east_m": 81,
+        "north_m": 0,
+        "threejs_x": 81,
+        "threejs_z": 0,
+        "map_px": [
+          696,
+          372
+        ]
+      },
+      {
+        "east_m": 37.8,
+        "north_m": -176.9,
+        "threejs_x": 37.8,
+        "threejs_z": 176.9,
+        "map_px": [
+          664,
+          503
+        ]
+      },
+      {
+        "east_m": 0,
+        "north_m": -328.1,
+        "threejs_x": 0,
+        "threejs_z": 328.1,
+        "map_px": [
+          636,
+          615
+        ]
+      }
+    ],
+    "donglian_river_width_m_est": 26,
+    "central_mirror_pool": {
+      "center": {
+        "east_m": 75.6,
+        "north_m": 0,
+        "threejs_x": 75.6,
+        "threejs_z": 0,
+        "map_px": [
+          692,
+          372
+        ]
+      },
+      "width_ew_m": 95,
+      "depth_ns_m": 26,
+      "note": "【航拍核实】中轴冬涟河东西两岸对称切出两座矩形镜面/睡莲荷花水池（夏秋季长满荷叶），四周浅灰石驳岸+黑柱铁链护栏+两岸亮蓝色塑胶滨河步道（v1@00:05.0, v2@00:08.0）。"
+    },
+    "bridges": [
+      {
+        "id": "BR_N",
+        "name": "校园北端尚电环路（北）跨河车行平桥",
+        "type": "flat_car_bridge",
+        "center": {
+          "east_m": 129.6,
+          "north_m": 178.2,
+          "threejs_x": 129.6,
+          "threejs_z": -178.2,
+          "map_px": [
+            732,
+            240
+          ]
+        }
+      },
+      {
+        "id": "BR_MID_N",
+        "name": "中轴北侧宽阔双向车行/步行平桥（白石栏杆，接A8东侧）",
+        "type": "flat_car_bridge",
+        "center": {
+          "east_m": 97.2,
+          "north_m": 48.6,
+          "threejs_x": 97.2,
+          "threejs_z": -48.6,
+          "map_px": [
+            708,
+            336
+          ]
+        }
+      },
+      {
+        "id": "BR_ARCH",
+        "name": "中轴南侧白色单孔弧形人行拱桥（连接A3东侧与B4活动中心西侧，夜景带暖金轮廓灯）",
+        "type": "white_single_arch_pedestrian_bridge",
+        "center": {
+          "east_m": 75.6,
+          "north_m": -108,
+          "threejs_x": 75.6,
+          "threejs_z": 108,
+          "map_px": [
+            692,
+            452
+          ]
+        }
+      },
+      {
+        "id": "BR_S",
+        "name": "尚电环路（南）跨冬涟河双向车行平直桥（白石护栏，非拱桥；C10东北侧）",
+        "type": "flat_2lane_car_bridge",
+        "center": {
+          "east_m": 48.6,
+          "north_m": -176.9,
+          "threejs_x": 48.6,
+          "threejs_z": 176.9,
+          "map_px": [
+            672,
+            503
+          ]
+        }
+      }
+    ],
+    "key_roads": [
+      {
+        "name": "尚电环路（南）",
+        "orientation": "E-W",
+        "y_px": 503,
+        "north_m": -176.9,
+        "width_m_est": 10
+      },
+      {
+        "name": "中央南北步行轴线（A2/A3 之间至 A0）",
+        "orientation": "N-S",
+        "x_px": 626,
+        "east_m": -13.5,
+        "width_m_est": 18
+      },
+      {
+        "name": "尚电环路（西）",
+        "orientation": "N-S",
+        "x_px": 494,
+        "east_m": -191.7,
+        "width_m_est": 9
+      },
+      {
+        "name": "尚电环路（北）",
+        "orientation": "E-W",
+        "y_px": 240,
+        "north_m": 178.2,
+        "width_m_est": 9
+      },
+      {
+        "name": "电力大道（1号门东轴线）",
+        "orientation": "E-W",
+        "y_px": 366,
+        "north_m": 8.1,
+        "width_m_est": 22
+      },
+      {
+        "name": "动力大道（A0 西南向西轴线）",
+        "orientation": "E-W",
+        "y_px": 405,
+        "north_m": -44.6,
+        "width_m_est": 16
+      }
+    ]
+  },
+  "fixed_cameras": [
+    {
+      "cam_id": "CAM_P01",
+      "name": "出发点视角（C1/C2 宿舍北口）",
+      "pos": {
+        "east_m": -97.2,
+        "north_m": -213.3,
+        "threejs_x": -97.2,
+        "threejs_z": 213.3,
+        "map_px": [
+          564,
+          530
+        ]
+      },
+      "eye_height_m": 1.65,
+      "look_at": "正北 (A1/A2 南立面与尚电环路南)",
+      "round": "R1/R2/R3"
+    },
+    {
+      "cam_id": "CAM_P04",
+      "name": "核心岔路口视角（尚电环路南×中轴十字路口）",
+      "pos": {
+        "east_m": -21.6,
+        "north_m": -176.9,
+        "threejs_x": -21.6,
+        "threejs_z": 176.9,
+        "map_px": [
+          620,
+          503
+        ]
+      },
+      "eye_height_m": 1.65,
+      "look_at": "东北偏北（同时框入 A2、A3、A0 图文中心与右前 C10 第一食堂）",
+      "round": "R1/R2/R3"
+    },
+    {
+      "cam_id": "CAM_P06",
+      "name": "终点入口视角（中轴望向 A2 东侧入口）",
+      "pos": {
+        "east_m": -13.5,
+        "north_m": -108,
+        "threejs_x": -13.5,
+        "threejs_z": 108,
+        "map_px": [
+          626,
+          452
+        ]
+      },
+      "eye_height_m": 1.65,
+      "look_at": "西北偏西（A2 平地入口及连廊）",
+      "round": "R1/R2/R3"
+    },
+    {
+      "cam_id": "CAM_A0_EAST",
+      "name": "图文中心 A0 样板标准视角（水池东岸平视正西）",
+      "pos": {
+        "east_m": 129.6,
+        "north_m": 0,
+        "threejs_x": 129.6,
+        "threejs_z": 0,
+        "map_px": [
+          732,
+          372
+        ]
+      },
+      "eye_height_m": 1.65,
+      "look_at": "正西（对标官网 sup8/sup9 经典机位）",
+      "round": "R3"
+    },
+    {
+      "cam_id": "CAM_G1_EAST",
+      "name": "1号门 G1 样板标准视角（沪城环路偏东南望向西北）",
+      "pos": {
+        "east_m": 464.4,
+        "north_m": -13.5,
+        "threejs_x": 464.4,
+        "threejs_z": 13.5,
+        "map_px": [
+          980,
+          382
+        ]
+      },
+      "eye_height_m": 1.65,
+      "look_at": "西北（对标官网 sup5 校名景墙+柱廊机位）",
+      "round": "R3"
+    },
+    {
+      "cam_id": "CAM_OVERVIEW",
+      "name": "全校俯瞰视角（东南高空望向西北）",
+      "pos": {
+        "east_m": 520,
+        "north_m": -260,
+        "threejs_x": 520,
+        "threejs_z": 260,
+        "height_m": 280
+      },
+      "look_at": "A0 (0, 0, 0)（对标航拍 sup3 拓扑验证）",
+      "round": "R2/R3/R4"
+    }
+  ],
+  "updated_note": "建筑修正依据 docs/phase2-onsite-audit.md，保留第一轮路线与水系坐标。",
+  "video_sources": [
+    {
+      "id": "v1",
+      "author": "菜飞上海",
+      "published": "2026-06-28",
+      "duration_s": 33.9,
+      "share_url": "https://v.douyin.com/LgXv0VJEInM/",
+      "aweme_id": "7656063749085875507",
+      "local_file": "references/round1/videos/v1_caifeishanghai_20260628.mp4",
+      "key_frames": [
+        "v1/v1_t005.jpg",
+        "v1/v1_t050.jpg",
+        "v1/v1_t080.jpg",
+        "v1/v1_t110.jpg",
+        "v1/v1_t155.jpg",
+        "v1/v1_t290.jpg"
+      ]
+    },
+    {
+      "id": "v2",
+      "author": "上电青春SUEP（拍摄：刘允涵）",
+      "published": "2026-09-20",
+      "duration_s": 29.4,
+      "share_url": "https://v.douyin.com/QATRl3LyU74/",
+      "aweme_id": "7687265081066835234",
+      "local_file": "references/round1/videos/v2_suep_youth_20260920.mp4",
+      "key_frames": [
+        "v2/v2_t005.jpg",
+        "v2/v2_t035.jpg",
+        "v2/v2_t050.jpg",
+        "v2/v2_t065.jpg",
+        "v2/v2_t080.jpg",
+        "v2/v2_t095.jpg",
+        "v2/v2_t200.jpg"
+      ]
+    }
+  ]
+}
