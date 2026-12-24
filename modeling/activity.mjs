@@ -1,117 +1,264 @@
-const tiles=['#9B4432','#a14634','#973f30','#9B4432','#a44834','#943f30']
-const black='#22252A', wood='#c4834e', silver='#C6C9C9'
+// B4 Student Activity Center: 3 interlocking warm terracotta-red ceramic-panel volumes
+// (Evidence: sup15, sup16, v2_t065, v1_t110/140/185/260, u_25-27):
+//   A. North single-slope metal-roof bar (north 11.5m -> ridge 17.0m, 3 E-W skylights,
+//      2F angled parallelogram windows, 3F deeply recessed warm-wood 3-bay window)
+//   B. Central-South 17.5m terracotta theatre fly-tower (sunken roof well, 100% blind east wall,
+//      south upper warm beige-tan inclined louver screen)
+//   C. Southwest 2F step-down annex (8.8m, sunken roof well + vent, SW right-triangle corner window)
+//   + Folded ship-prow river-facing West entrance facade with cantilevered inverted-triangle
+//     terracotta fascia, recessed black-mullioned triangular glass curtain wall & 4 granite steps!
+const tiles=['#A83B2A','#B2412F','#9E3626','#AC3E2D','#B54230','#993425']
+const redDark='#7E2B1E', black='#22252A', wood='#C47E3E', silver='#C6C9C9'
+const louverTan='#C2A66E', roofGrey='#8E9296', stone='#C5C4C0', glass='#36515D'
 
-// Trace each elevation from the viewer's left. The west fold is also the
-// peak of the glazed opening, so its two sides share the same glass vertex.
 export function activity(m) {
-  const high=x=>15-(x+24.3)*.115, low=x=>11.1-(x-3)*.054
-  const west=[[3,-24.3],[-11,-24.3],[-19,-19],[-24.3,-4],[-19,18],[-6,24.3],[3,24.3]]
-  const east=[[3,24.3],[19,24.3],[24.3,17],[24.3,-18],[19,-24.3],[3,-24.3]]
-  function elevation([x,z],[endX,endZ],height,left,right,windows) {
-    const len=Math.hypot(endX-x,endZ-z), angle=Math.atan2(z-endZ,endX-x)
-    const f=m.facade(angle,x,z)
-    const top=u=>height(x+u*Math.cos(angle))-.18
-    const bottom=u=>left+(right-left)*u/len
-    const face=(u,v,y0,y1,Y0,Y1,r,c)=>m.panel([
-      f.pos(u,y0,r),f.pos(v,y1,r),f.pos(v,Y1,r),f.pos(u,Y0,r)
-    ],c)
-    const n=Math.ceil(len/.285)
-    const margin=Math.ceil(n*.105)
+  const zN=-23, zRidge=-4, zC=5, zS=21, xE=23, xMid=-5, xW_N=-21.5, xW_Prow=-24, xW_S=-22
+  const roofA=z=>11.5+((z-zN)/(zRidge-zN))*5.5 // 11.5m at north (-23) -> 17.0m at ridge (-4)
+
+  // Helper: textured vertical terracotta fluted wall panel along segment (x0,z0)->(x1,z1)
+  // (viewer's left to right so outward normal follows right-hand rule!).
+  function flutedWall(x0,z0,x1,z1,yBotFn,yTopFn,step=.42) {
+    const len=Math.hypot(x1-x0,z1-z0), angle=Math.atan2(z0-z1,x1-x0)
+    const f=m.facade(angle,x0,z0)
+    const n=Math.max(1,Math.ceil(len/step))
     for(let i=0;i<n;i++) {
-      const u=i*len/n,v=(i+1)*len/n
-      const brick=tiles[(i*7+Math.floor(i/4))%tiles.length]
-      const r=i%4===0?.022:0
-      if(windows && i>=margin && i<n-margin) {
-        for(const [a,b] of [[0,1.04],[3.38,5.19]]) face(u,v,a,a,b,b,r,brick)
-        face(u,v,7.62,7.62,top(u),top(v),r,brick)
-      } else face(u,v,bottom(u),bottom(v),top(u),top(v),r,brick)
-      if(r && !windows) for(const a of [u,v]) f.box(a,bottom(a),0,.022,top(a)-bottom(a),.025,brick)
-    }
-    if(left || right) {
-      const p=(u,y)=>f.pos(u,y,.47)
-      m.panel([p(0,0),p(len,0),left?p(0,left):p(len,right)],'#36515d','glass')
-      for(let u=1;u<len;u+=1.55) f.box(u,0,.28,.12,bottom(u),.23,black)
-      for(let y=.25;y<8;y+=1.53) {
-        const width=len*(1-y/8)
-        f.box(left?width/2:len-width/2,y,.24,width,.11,.26,black)
-      }
-      const slope=Math.atan2(right-left,len)
-      m.box(...f.pos(len/2,4,.24),Math.hypot(len,8),.2,.57,black,angle,0,slope)
-      const u=left?2.53:len-2.53
-      f.part('doors',u,0,.23,'#5c7781',1.67,1.19,1,'glass')
-      f.part('jambs',u,0,.14,black,1.67,1.19)
-      f.box(u,3.19,.1,4.19,.14,.34,black)
-    }
-    if(windows) for(const [a,b] of [[1.04,3.38],[5.19,7.62]]) {
-      const width=len*(1-2*margin/n)
-      f.box(len/2,a,.94,width,b-a,.12,'#354a54','glass')
-      for(const y of [a,b]) f.box(len/2,y-.07,0,width,.14,1.05,'#823e30')
-      for(const s of [-1,1]) {
-        f.box((len+s*width)/2,a,0,.14,b-a,1.06,'#84382c')
-        f.box(len/2,s===1?b-.19:a+.07,.68,width,.12,.3,wood)
-      }
-      const k=Math.ceil(width/1.46)
-      for(let i=0;i<=k;i++) f.box(len/2+width*(i/k-.5),a,.75,.115,b-a,.25,wood)
-    }
-    face(0,len,top(0),top(len),top(0)+.18,top(len)+.18,0,silver)
-  }
-  for(const [outline,height] of [[west,high],[east,low]]) {
-    m.panel(outline.map(([x,z])=>[x,height(x),z]),silver)
-    for(let i=1;i<outline.length;i++) {
-      const a=outline[i-1],b=outline[i]
-      const window=(a[1]===-24.3 && b[1]===-24.3) || (a[0]===24.3 && b[0]===24.3)
-      elevation(a,b,height,a[0]===-24.3?8:0,b[0]===-24.3?8:0,window)
+      const u=i*len/n, v=(i+1)*len/n
+      const t0=i/n, t1=(i+1)/n
+      const yb0=yBotFn(t0), yb1=yBotFn(t1), yt0=yTopFn(t0), yt1=yTopFn(t1)
+      if(yt0<=yb0+.01 && yt1<=yb1+.01) continue
+      const col=tiles[(i*5+Math.floor(i/3))%tiles.length]
+      const r=i%4===0?.025:0
+      m.panel([f.pos(u,yb0,r),f.pos(v,yb1,r),f.pos(v,yt1,r),f.pos(u,yt0,r)],col)
     }
   }
-  // Offset the two entrance edges as a single folded stair. Both halves use
-  // the same mitre vertex at each depth, up to the recessed glass threshold.
-  const [start,fold,end]=west.slice(2,5)
-  function normal([x,z],[X,Z]) {
-    const length=Math.hypot(X-x,Z-z)
-    return [(z-Z)/length,(X-x)/length]
+
+  // =========================================================================
+  // 1. VOLUME A: North single-slope main bar (x: -21.5..-24 -> +23, z: -23..-4)
+  // =========================================================================
+  // Structural inner backing behind north windows & recessed west curtain wall.
+  m.box(2,5.6,-13.5,41.5,11.2,17.2,redDark)
+  // Silver standing-seam single-slope metal roof (tucked 0.35m below terracotta parapets).
+  const rDrop=.35
+  m.panel([
+    [xW_N+.35,11.5-rDrop,zN+.35],
+    [xW_Prow+.35,17.0-rDrop,zRidge],
+    [xE-.35,17.0-rDrop,zRidge],
+    [xE-.35,11.5-rDrop,zN+.35],
+  ],silver)
+  // Standing seam roof ribs running N-S & 3 EAST-WEST skylights (v1_t185, v2_t065).
+  const slopeAngle=Math.atan2(5.5,zRidge-zN)
+  for(let x=-20;x<=21.5;x+=1.8) {
+    const zMid=(zN+zRidge)/2, yMid=roofA(zMid)-rDrop+.04
+    m.box(x,yMid,zMid,.055,.06,18.4,'#AEB3B5',0,-slopeAngle,0)
   }
-  const a=normal(start,fold), b=normal(fold,end)
-  const scale=1+a[0]*b[0]+a[1]*b[1]
-  const mitre=[(a[0]+b[0])/scale,(a[1]+b[1])/scale]
-  const stone='#c5c4c0'
-  function edge(r,y) {
-    return [start,fold,end].map(([x,z],i)=>{
-      const [dx,dz]=[a,mitre,b][i]
-      return [x+r*dx,y,z+r*dz]
-    })
+  for(const sx of [-11.5,0,11.5]) {
+    const sz=-14.2, sy=roofA(sz)-rDrop+.24
+    m.box(sx,sy,sz,6.6,.42,3.4,'#A5ACAD',0,-slopeAngle,0)
+    m.box(sx,sy+.24,sz,6.1,.1,3.0,'#4B6775',0,-slopeAngle,0,'glass')
+    for(let k=-2;k<=2;k++) m.box(sx+k*1.2,sy+.31,sz,.08,.08,3.0,silver,0,-slopeAngle,0)
   }
+
+  // NORTH FACADE (z = -23, facing -Z: viewer's left is +X, right is -X -> trace xE -> xW_N).
+  {
+    const fN=m.facade(Math.PI,xE,zN)
+    const nLen=xE-xW_N // 44.5m
+    // Solid upper spandrel (10.2..11.5m), mid spandrel (6.2..7.2m), 1F-2F spandrel (3.4..4.0m)
+    flutedWall(xE,zN,xW_N,zN,()=>10.2,()=>11.5)
+    flutedWall(xE,zN,xW_N,zN,()=>6.2,()=>7.2)
+    flutedWall(xE,zN,xW_N,zN,()=>3.4,()=>4.0)
+    // End terracotta piers flanking 2F/3F
+    flutedWall(xE,zN,xE-3.2,zN,()=>0,()=>11.5)
+    flutedWall(xW_N+3.2,zN,xW_N,zN,()=>3.4,()=>11.5)
+    // 1F (0..3.4m): recessed dark-framed glass gallery + square terracotta piers
+    fN.box(nLen/2,0,1.6,nLen-3.4,3.4,.16,glass,'glass')
+    for(let u=3.2;u<=nLen-1;u+=3.6) {
+      fN.box(u,0,1.45,.12,3.4,.22,black)
+      if(u<nLen-4) fN.box(u,0,0,.72,3.4,.72,'#A63A29')
+    }
+    // 2F (4.0..6.2m): 4 angled parallelogram/trapezoid slit windows (sup15, v1_t185, u_27)
+    const bays2=[[4.5,11.5],[14.2,21.2],[23.8,30.8],[33.5,40.2]]
+    let prev=3.2
+    for(const [u0,u1] of bays2) {
+      // Terracotta pier between angled windows
+      m.panel([fN.pos(prev,4.0,0),fN.pos(u0,4.0,0),fN.pos(u0+.9,6.2,0),fN.pos(prev+.9,6.2,0)],tiles[0])
+      // Slanted dark glass opening recessed 0.85m
+      fN.box((u0+u1)/2+.45,4.0,.85,u1-u0,2.2,.14,glass,'glass')
+      for(let k=1;k<4;k++) fN.box(u0+.45+(u1-u0)*k/4,4.0,.72,.1,2.2,.2,black)
+      // Slanted reveals
+      m.panel([fN.pos(u0,4.0,0),fN.pos(u0,4.0,.9),fN.pos(u0+.9,6.2,.9),fN.pos(u0+.9,6.2,0)],redDark)
+      m.panel([fN.pos(u1,4.0,.9),fN.pos(u1,4.0,0),fN.pos(u1+.9,6.2,0),fN.pos(u1+.9,6.2,.9)],redDark)
+      prev=u1
+    }
+    m.panel([fN.pos(prev,4.0,0),fN.pos(nLen-3.2,4.0,0),fN.pos(nLen-3.2,6.2,0),fN.pos(prev+.9,6.2,0)],tiles[1])
+
+    // 3F (7.2..10.2m): Deeply recessed 3-bay ribbon window with warm ochre-wood reveals & 2 stout wood piers!
+    const wStart=3.2, wEnd=nLen-3.2, wSpan=wEnd-wStart
+    fN.box((wStart+wEnd)/2,7.2,1.25,wSpan,3.0,.14,glass,'glass')
+    // Warm wood top/bottom/side deep reveals & 2 stout warm-wood piers splitting into 3 bays
+    fN.box((wStart+wEnd)/2,7.2,0,wSpan,.22,1.3,wood)
+    fN.box((wStart+wEnd)/2,9.98,0,wSpan,.22,1.3,wood)
+    fN.box(wStart,7.2,0,.28,3.0,1.3,wood)
+    fN.box(wEnd,7.2,0,.28,3.0,1.3,wood)
+    for(const t of [1/3,2/3]) fN.box(wStart+wSpan*t,7.2,0,.95,3.0,1.3,wood)
+    for(let i=1;i<18;i++) fN.box(wStart+wSpan*i/18,7.2,1.08,.09,2.8,.2,black)
+    // Silver coping on north parapet
+    fN.box(nLen/2,11.46,-.02,nLen,.12,.38,silver)
+  }
+
+  // =========================================================================
+  // 2. VOLUME B: Central-South High Theatre Fly-Tower (x: -5..+23, z: -4..+21, h=17.5m)
+  // =========================================================================
+  m.box((xMid+xE)/2,7.8,(zRidge+zS)/2,xE-xMid-.8,15.6,zS-zRidge-.8,redDark)
+  // Sunken grey waterproof roof well (y=15.6m) behind 1.9m terracotta parapet walls (NO black cube!).
+  m.box((xMid+xE)/2,15.62,(zRidge+zS)/2,xE-xMid-1.0,.12,zS-zRidge-1.0,roofGrey)
+  // Concealed silver HVAC units & ducts inside the sunken roof well.
+  for(const [hx,hz,hw,hd] of [[5,3,6.5,3.8],[14,5,5.5,3.4],[8,12,7.5,2.8]]) {
+    m.box(hx,16.15,hz,hw,1.0,hd,'#B6BCBE')
+  }
+  // Parapet walls around Volume B sunken roof well (15.6..17.5m)
+  for(const s of [-1,1]) {
+    m.box((xMid+xE)/2,16.55,s>0?zS-.3:zRidge+.3,xE-xMid,1.9,.6,tiles[0])
+    m.box(s>0?xE-.3:xMid+.3,16.55,(zRidge+zS)/2,.6,1.9,zS-zRidge,tiles[1])
+  }
+  // West face of Volume B exposed above the sloped prow & Volume C (x = xMid = -5, z: -4..+21)
+  flutedWall(xMid,zRidge,xMid,zS,()=>8.5,()=>17.5)
+  // North face of Volume B parapet lip (17.0..17.5) along ridge z = -4
+  flutedWall(xE,zRidge,xMid,zRidge,()=>16.6,()=>17.5)
+
+  // EAST FACADE (x = +23, facing +X: viewer's left is +Z, right is -Z -> trace zS -> zN)
+  // 100% WINDOWLESS sculpted terracotta-red wall with right-trapezoid top profile (v1_t260)!
+  flutedWall(xE,zS,xE,zRidge,()=>0,()=>17.5)
+  flutedWall(xE,zRidge,xE,zN,()=>0,t=>17.0-5.5*t)
+  // Subtle silver coping along east top edge
+  m.box(xE,17.52,(zRidge+zS)/2,.45,.12,zS-zRidge,silver)
+  m.box(xE,14.28,(zN+zRidge)/2,.45,.12,Math.hypot(zRidge-zN,5.5),silver,0,-slopeAngle,0)
+
+  // SOUTH FACADE of Volume B (z = +21, facing +Z: trace xMid -> xE)
+  flutedWall(xMid,zS,xE,zS,()=>0,()=>8.8)
+  flutedWall(xMid,zS,xE,zS,()=>16.3,()=>17.5)
+  flutedWall(xMid,zS,xMid+2.5,zS,()=>8.8,()=>16.3)
+  flutedWall(xE-2.5,zS,xE,zS,()=>8.8,()=>16.3)
+  // Upper recessed dark structural ribs + distinctive warm beige-tan inclined louver screen (v1_t140/t185)!
+  const fSB=m.facade(0,xMid,zS)
+  const sbSpan=xE-xMid-5
+  fSB.box((xE-xMid)/2,8.8,1.1,sbSpan,7.5,.2,'#34393E')
+  for(let y=9.1;y<=16.0;y+=.45) {
+    fSB.box((xE-xMid)/2,y,.42-(y-8.8)*.03,sbSpan,.16,.48,louverTan)
+  }
+  for(let i=0;i<=8;i++) fSB.box(2.5+sbSpan*i/8,8.8,.55,.16,7.5,.55,'#8B7349')
+
+  // =========================================================================
+  // 3. VOLUME C: Southwest 2F Step-Down Low Annex (x: -22..-5, z: +5..+21, h=8.8m)
+  // =========================================================================
+  // Inner structural core receded 1.1m inside xW_S so the recessed SW corner triangle glass is 100% visible!
+  m.box((xW_S+1.1+xMid)/2,3.9,(zC+zS)/2,xMid-(xW_S+1.1)-.2,7.8,zS-zC-.9,redDark)
+  // Sunken grey flat roof (y=7.8m) + SOLID 4-sided 0.55m terracotta parapet walls (zero back-face holes!)
+  m.box((xW_S+xMid)/2,7.82,(zC+zS)/2,xMid-xW_S-.9,.16,zS-zC-.9,roofGrey)
+  // Solid 3D parapet walls around Volume C roof (y=7.8..8.8m) + continuous silver coping
+  m.box((xW_S+xMid)/2,8.32,zS-.28,xMid-xW_S,1.02,.56,tiles[0])
+  m.box((xW_S+xMid)/2,8.32,zC+.28,xMid-xW_S,1.02,.56,tiles[1])
+  m.box(xW_S+.28,8.32,(zC+zS)/2,.56,1.02,zS-zC,tiles[2])
+  m.box((xW_S+xMid)/2,8.85,zS-.28,xMid-xW_S,.1,.62,silver)
+  m.box(xW_S+.28,8.85,(zC+zS)/2,.62,.1,zS-zC,silver)
+  m.box(-11.5,8.55,12.5,3.6,1.45,3.6,'#DFE1DF')
+  for(const ax of [-16.5,-14.8,-13.1]) m.box(ax,8.18,16.5,1.1,.72,.8,'#E2E4E2')
+  // Volume C south wall (z = +21, x: -22..-5)
+  flutedWall(xW_S,zS,xMid,zS,()=>0,()=>8.8)
+  // Volume C west wall (x = -22, z: +5..+21) with iconic SW south-end right-triangle window (low N -> high S, sup15)!
+  flutedWall(xW_S,zC,xW_S,12.2,()=>0,()=>8.8)
+  flutedWall(xW_S,12.2,xW_S,18.4,t=>3.6*t,()=>8.8)
+  flutedWall(xW_S,18.4,xW_S,zS,()=>3.2,()=>8.8)
+  {
+    const fCW=m.facade(-Math.PI/2,xW_S,zC)
+    // Right-triangle diagonal glass window at south corner (u=7.2..13.4, height 0 -> 3.6m matching sup15!)
+    const p=(u,y)=>fCW.pos(u,y,.42)
+    m.panel([p(7.2,0),p(13.4,0),p(13.4,3.6)],glass,'glass')
+    for(let u=8.8;u<13.3;u+=1.5) fCW.box(u,0,.26,.1,3.6*((u-7.2)/6.2),.22,black)
+    m.box(...fCW.pos(10.3,1.8,.26),Math.hypot(6.2,3.6),.14,.28,black,-Math.PI/2,0,Math.atan2(3.6,6.2))
+    // Adjacent small rectangular glazed side door/window (u=13.4..15.6)
+    fCW.box(14.5,0,.38,2.1,3.1,.14,glass,'glass')
+    fCW.box(14.5,3.1,.24,2.3,.12,.3,black)
+  }
+
+  // =========================================================================
+  // 4. FOLDED RIVER-FACING WEST ORIGAMI ENTRANCE FACADE + SEALED MID-ROOF SLOPE
+  // =========================================================================
+  // Seal the sloped roof over the south plunging prow (x: prow..xMid, z: -4..+5, dropping 17.0m -> 8.8m)!
+  m.panel([
+    [xW_Prow+.2,16.85,zRidge],
+    [xW_S+.2,8.75,zC],
+    [xMid,8.75,zC],
+    [xMid,16.85,zRidge]
+  ],silver)
+  // Thick terracotta roof parapet edge along both west origami roofline slopes (no paper-thin edge!)
+  {
+    const d1=Math.hypot(xW_Prow-xW_N,zRidge-zN), a1=Math.atan2(zN-zRidge,xW_Prow-xW_N)
+    const p1=Math.atan2(5.5,d1)
+    m.box((xW_N+xW_Prow)/2+.3,14.25,(zN+zRidge)/2,.65,.45,Math.hypot(d1,5.5),tiles[0],a1+Math.PI/2,-p1,0)
+    const d2=Math.hypot(xW_S-xW_Prow,zC-zRidge), a2=Math.atan2(zRidge-zC,xW_S-xW_Prow)
+    const p2=Math.atan2(-8.2,d2)
+    m.box((xW_Prow+xW_S)/2+.3,12.9,(zRidge+zC)/2,.65,.45,Math.hypot(d2,8.2),tiles[0],a2+Math.PI/2,-p2,0)
+  }
+  // Segment 1 (North half): (-21.5, -23) -> (-24.0, -4)
+  //   Top: 11.5m -> 17.0m; Bottom overhang: 3.5m -> 7.8m
+  flutedWall(xW_N,zN,xW_Prow,zRidge,t=>3.5+4.3*t,t=>11.5+5.5*t)
+  // Segment 2 (South plunging prow): (-24.0, -4) -> (-22.0, +5)
+  //   Top: 17.0m -> 8.8m (~38° plunge!); Bottom overhang: 7.8m -> 0.0m (lands at grade!)
+  flutedWall(xW_Prow,zRidge,xW_S,zC,t=>7.8*(1-t),t=>17.0-8.2*t)
+
+  // Deeply recessed (~3.2m inward) black-mullioned triangular glass curtain wall + terracotta soffit hood!
+  const inset=3.2
+  const wSegs=[
+    {a:[xW_N,zN], b:[xW_Prow,zRidge], yb0:3.5, yb1:7.8},
+    {a:[xW_Prow,zRidge], b:[xW_S,zC], yb0:7.8, yb1:0.0}
+  ]
+  for(const {a,b,yb0,yb1} of wSegs) {
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1]), angle=Math.atan2(a[1]-b[1],b[0]-a[0])
+    const f=m.facade(angle,a[0],a[1])
+    // Terracotta soffit underside connecting overhanging fascia back to recessed glass plane
+    m.panel([f.pos(0,yb0,0),f.pos(0,yb0,inset),f.pos(len,yb1,inset),f.pos(len,yb1,0)],redDark)
+    // Recessed full-height glass curtain wall
+    const gPts=[f.pos(0,0,inset),f.pos(len,0,inset)]
+    if(yb1>.05) gPts.push(f.pos(len,yb1,inset))
+    if(yb0>.05) gPts.push(f.pos(0,yb0,inset))
+    m.panel(gPts,glass,'glass')
+    // Vertical & horizontal black mullions
+    for(let u=1.4;u<len-.6;u+=1.6) {
+      const hCur=yb0+(yb1-yb0)*(u/len)
+      if(hCur>.2) f.box(u,0,inset-.14,.11,hCur,.22,black)
+    }
+    for(let y=1.6;y<7.5;y+=1.6) {
+      const u0=yb0>=y?0:len*(y-yb0)/(yb1-yb0)
+      const u1=yb1>=y?len:len*(y-yb0)/(yb1-yb0)
+      if(u1-u0>.5) f.box((u0+u1)/2,y,inset-.14,u1-u0,.1,.22,black)
+    }
+    // Central entrance glass doors near the prow apex
+    const doorU=yb1>yb0?len-3.2:2.6
+    f.part('doors',doorU,0,inset-.12,'#5c7781',1.55,1.15,1,'glass')
+    f.part('jambs',doorU,0,inset-.2,black,1.55,1.15)
+    f.box(doorU,3.15,inset-.22,4.1,.14,.3,black)
+  }
+
+  // 4 broad light-grey granite entrance steps following the folded west threshold!
+  function outNorm([x0,z0],[x1,z1]) {
+    const l=Math.hypot(x1-x0,z1-z0)
+    return [(z0-z1)/l,(x1-x0)/l] // points west (-X) for N->S trace
+  }
+  const n1=outNorm([xW_N,zN],[xW_Prow,zRidge]), n2=outNorm([xW_Prow,zRidge],[xW_S,zC])
+  const sc=1+n1[0]*n2[0]+n1[1]*n2[1]
+  const mitre=[(n1[0]+n2[0])/sc,(n1[1]+n2[1])/sc]
+  const start=[xW_N+(xW_Prow-xW_N)*.22, zN+(zRidge-zN)*.22]
+  const fold=[xW_Prow,zRidge], end=[xW_S,zC]
+  const stepEdge=(r,y)=>[start,fold,end].map(([x,z],i)=>{
+    const [dx,dz]=[n1,mitre,n2][i]
+    return [x+r*dx,y,z+r*dz]
+  })
   for(let j=0;j<4;j++) {
-    const r=2-j*.5, next=j===3?-.47:r-.5, y=.15*(j+1)
-    const lower=edge(r,y-.15), front=edge(r,y), back=edge(next,y)
+    const r=2.0-j*.5, next=j===3?-inset:r-.5, y=.15*(j+1)
+    const low=stepEdge(r,y-.15), front=stepEdge(r,y), back=stepEdge(next,y)
     for(let k=0;k<2;k++) {
-      m.panel([lower[k],lower[k+1],front[k+1],front[k]],stone)
+      m.panel([low[k],low[k+1],front[k+1],front[k]],stone)
       m.panel([front[k],front[k+1],back[k+1],back[k]],stone)
     }
-    const foot=edge(r,0), heel=edge(next,0)
-    m.panel([foot[0],front[0],back[0],heel[0]],stone)
-    m.panel([foot[2],heel[2],back[2],front[2]],stone)
-  }
-  const side=m.facade(Math.atan2(18-24.3,13),-19,18)
-  for(let i=0;i<4;i++) {
-    const u=i*3.5,v=u+3.5
-    side.box(u,0,-.12,.12,4.4-i*1.1,.16,black)
-    const points=[side.pos(u,0,-.08),side.pos(v,0,-.08)]
-    if(i<3) points.push(side.pos(v,3.3-i*1.1,-.08))
-    m.panel([...points,side.pos(u,4.4-i*1.1,-.08)],'#344952','glass')
-  }
-  m.box(...side.pos(7,2.2,-.12),Math.hypot(14,4.4),.14,.18,black,Math.atan2(-6.3,13),0,-Math.atan2(4.4,14))
-  m.box(10,13.6,-4,12,6.6,18,'#35373b')
-  for(const t of [-1,1]) for(let i=0;i<12;i++)
-    m.box(10+t*6,13.6,-12.25+i*1.5,.52,6.8,.27,'#515256')
-  m.box(3,(high(3)+low(3))/2,0,.09,high(3)-low(3),48.6,'#a5a9a9')
-  for(const [x,z] of [[-12,-12],[-12,0],[-12,12]]) {
-    const roll=-Math.atan(.115)
-    m.box(x,high(x)+.21,z,8.34,.44,3.64,'#a4aeaf',0,0,roll)
-    m.box(x,high(x)+.46,z,7.98,.11,3.24,'#536e7d',0,0,roll,'glass')
-    for(let i=-3;i<=3;i++) m.box(x+i,high(x+i)+.54,z,.086,.09,3.24,silver,0,0,roll)
-  }
-  for(let z=-18;z<=18;z+=1.5) {
-    for(const [x,width,height,slope] of [[-8,21.8,high,.115],[13.55,20.9,low,.054]])
-      m.box(x,height(x)+.022,z,width,.053,.055,'#b4babc',0,0,-Math.atan(slope))
   }
 }

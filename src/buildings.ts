@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Batch, stone, white, glass, dark, east } from './geometry.ts'
 import { type Building, supports, towers } from './layout.ts'
-import { collegeLink, wings } from './footprints.ts'
+import { wings } from './footprints.ts'
 
 type Wing = ReturnType<typeof wings>[number]
 const walls:Record<string,string>={
@@ -35,7 +35,6 @@ function stairs(f:Face,width:number,count:number,landing:number) {
 }
 
 function ramp(f:Face,start:number) {
-  // Two 1:12 runs share the half-height landing at the far end.
   const steel='#BBC2C6',run=3.6,mid=start+run/2
   f.box(start+run+.7,.15,1.5,1.4,.3,2.8,'#999A97')
   for(const s of towers) {
@@ -68,30 +67,31 @@ function lobby(f:Face,b:Building,width:number,top:number) {
   stairs(f,width,4,1.6)
   if(ai) {
     f.box(0,top-.56,-.36,width,1.12,.88,frame)
-    f.sign('人工智能学部',0,top-.56,.11,8,1.06,frame)
+    f.sign('人工智能学部',0,top-.56,.11,8.5,1.06,frame)
   } else {
     ramp(f,width/2)
     if(math) {
       f.sign('数理学院',-width/2-.52,2.65,.12,.82,3.8,'#DADBD7',frame)
       f.sign('马克思主义学院',width/2+.52,3.25,.12,.82,5,'#515458')
+    } else if(b.id==='B1') {
+      f.sign('经管 / 外语学院',0,top-.52,.11,8.4,.96,frame)
     } else f.sign(b.name,-width/2-.46,1.91,.1,.76,2.78,'#677E8E')
   }
 }
 
-function apartments(f:Face,p:Wing,len:number,wall:string,gable:boolean,entry:boolean,red:boolean) {
+function apartments(f:Face,p:Wing,len:number,wall:string,gable:boolean,entry:boolean,red:boolean,stepped=false) {
   const fh=p.h/p.floors
   if(gable) {
-    for(let j=0;j<12;j++) {
+    for(let j=0;j<p.floors;j++) {
       const y=(j+.5)*fh
-      // Recess the outer face too, clear of the long walls' end returns.
-      f.box(0,y,-.51,len-.12,fh,.9,Math.floor(j/3)%2?wall:'#66625D')
-      f.box(-len*.21,y,.04,1.68,1.68,.11,'#46484A')
-      f.box(-len*.21,y,.11,1.45,1.45,.06,'#DDE8DF')
+      f.box(0,y,-.51,len-.12,fh,.9,p.floors===12 && Math.floor(j/3)%2?wall:p.floors===12?'#66625D':wall)
+      f.box(-len*.18,y,.04,1.68,1.68,.11,'#46484A')
+      f.box(-len*.18,y,.11,1.45,1.45,.06,'#DDE8DF')
     }
     return
   }
   const count=Math.max(3,Math.round((len-2)/3.55)),pitch=(len-2)/count
-  const trim='#CCC8C0'
+  const trim='#CCC8C0', graphite='#524E4A'
   for(const s of towers) f.box(s*(len/2-.5),p.h/2,-.45,1,p.h,.9,wall)
   for(let j=0;j<p.floors;j++) {
     const y=j*fh
@@ -110,7 +110,9 @@ function apartments(f:Face,p:Wing,len:number,wall:string,gable:boolean,entry:boo
     f.box(0,y+1.14,-.08,len-2,.08,.09,dark)
     for(let i=0;i<count;i++) {
       const u=-len/2+1+i*pitch
-      f.box(u,y+fh/2,-.42,.3,fh,.88,i%3?trim:wall)
+      const accent=stepped && (i+Math.floor(j/2))%2===0 ? graphite : (i%3?trim:wall)
+      f.box(u,y+fh/2,-.42,.3,fh,.88,accent)
+      if(stepped && j%2===1) f.box(u+pitch/2,y+fh-.14,-.08,pitch-.1,.24,.28,accent)
       f.box(u+pitch*.53,y+fh*.52,-.67,.1,fh*.78,.12,trim)
       if(p.floors===12) f.box(u+.54,y+1.48,-.35,.74,.55,.52,'#C1BFB4')
     }
@@ -119,6 +121,13 @@ function apartments(f:Face,p:Wing,len:number,wall:string,gable:boolean,entry:boo
 }
 
 function pixelTower(f:Face,p:Wing,len:number,wall:string) {
+  if(p.floors<=2) {
+    // 2F connecting entrance podium with vibrant warm-orange portal frame (v1_t080/t155).
+    f.box(0,p.h/2,-.42,len,p.h,.84,'#D97838')
+    f.box(0,p.h/2,.02,len-1.6,p.h-1.2,.12,glass)
+    for(let i=-1;i<=1;i++) f.box(i*(len-2)/3,p.h/2,.08,.22,p.h-1.2,.16,'#35383C')
+    return
+  }
   const n=Math.round(len/3.5),pitch=len/n,fh=p.h/p.floors
   f.box(0,p.h/2,-.5,len,p.h,.8,'#35383C')
   for(let j=0;j<p.floors;j++) {
@@ -134,23 +143,58 @@ function pixelTower(f:Face,p:Wing,len:number,wall:string) {
   f.box(0,p.h-.22,-.2,len,.44,.5,wall)
 }
 
+function roofSolar(m:Batch,x:number,z:number,width:number,depth:number,topY:number) {
+  for(let i=2;i<width-1;i+=4.2) for(let j=1.8;j<depth-1;j+=3.4)
+    m.box(x-width/2+i,topY+.22,z-depth/2+j,3.7,.1,2.7,'#385c78',0,0,.2)
+}
+
 function elevation(f:Face,b:Building,p:Wing,len:number,angle:number,wall:string) {
   const {id}=b,fh=p.h/p.floors
   const end=Math.abs(angle)===east
   const spine=p.d>p.w
   const low=/^C[3689]$/.test(id), high=/^C[457]$/.test(id)
   if(id==='P3_DORM_NORTH') return pixelTower(f,p,len,wall)
+  if(id==='B6') {
+    // 6F straight slab: recessed south balconies, clean north windows, end gables with centered stair window.
+    apartments(f,p,len,wall,end,angle===Math.PI,false,false)
+    if(angle===Math.PI) lobby(f,b,6.5,fh)
+    return
+  }
   if(low || high) {
     const entry=(id==='C3'||id==='C6')?angle===Math.PI:
       spine && ((id==='C8' && angle===-east)||(id==='C9' && angle===east))
-    apartments(f,p,len,wall,high && end,entry,id==='C6' && angle===Math.PI)
+    apartments(f,p,len,wall,high && end,entry,id==='C6' && angle===Math.PI,id==='C8'||id==='C9')
     if(entry) lobby(f,b,7,fh)
     return
   }
-  const college=id==='B1'||id==='B2'
-  const entry=spine && ((id==='A7' && p.x>0 && angle===east) ||
-    ((id==='B2'||id==='B3') && angle===-east))
-  const door=id==='B3'?12:10
+  // B3 enlarged north-half courtyard lecture hall (25x21x7m): light grey brick + upper clerestory ribbon (u_24).
+  if(id==='B3' && p.floors===2) {
+    f.box(0,p.h/2,-.45,len,p.h,.9,'#A6A8A9')
+    f.box(0,p.h-1.45,.04,len-2,1.65,.14,'#2C3339')
+    f.box(0,p.h-1.45,.12,len-2.3,1.4,.08,glass)
+    for(let u=-len/2+2;u<len/2-1.5;u+=2.2) f.box(u,p.h-1.45,.14,.09,1.5,.12,'#2C3339')
+    f.box(0,p.h-.18,.02,len,.36,.18,'#B7B9B8')
+    return
+  }
+  // B5 west 2F open-pier colonnade entrance gallery (v1_t080/t140).
+  if(id==='B5' && p.floors===2 && angle===-east) {
+    f.box(0,p.h-.95,-.45,len,1.9,.95,wall)
+    f.box(0,p.h*.42,-.9,len-2,p.h-1.9,.14,glass)
+    const bays=7, step=(len-3)/bays
+    for(let i=0;i<=bays;i++) f.box(-(len-3)/2+i*step,(p.h-1.9)/2,-.22,.72,p.h-1.9,.82,'#B8B4AC')
+    stairs(f,10,3,1.2)
+    f.sign('环化学院',0,p.h-.95,.08,7.4,.96,'#34383C')
+    return
+  }
+  const college=id==='B1'||id==='B2'||id==='B5'
+  // B3 main entrance FLIPPED to EAST facade (angle === east, facing East Ring Road / B2)!
+  // B1 & B2 main entrances on WEST 3F wing (angle === -east).
+  const entry=spine && (
+    (id==='A7' && p.x>0 && angle===east) ||
+    ((id==='B1'||id==='B2') && p.x<0 && angle===-east) ||
+    (id==='B3' && p.x>0 && angle===east)
+  )
+  const door=id==='B3'?13:10.5
   const frame=college?'#34383C':id==='B3'?'#25282C':'#485258'
   if(entry) {
     const span=(len-door)/2
@@ -159,7 +203,11 @@ function elevation(f:Face,b:Building,p:Wing,len:number,angle:number,wall:string)
     lobby(f,b,door,2*fh)
   } else f.box(0,p.h/2,-.45,len,p.h,.9,wall)
 
-  // Keep the entire east return and the last bays of A7's south wall blind.
+  // B1 & B2 east 5F wing subtle 2F recessed breeze-way portal (sup3).
+  if((id==='B1'||id==='B2') && p.x>0 && angle===east) {
+    f.box(0,fh,.02,9.5,2*fh-.6,.45,'#3C464D')
+  }
+
   const corner=id==='A7' && p.z>0
   if(corner && angle===east) return
   const blank=corner && angle===0?18:0
@@ -201,15 +249,22 @@ function elevation(f:Face,b:Building,p:Wing,len:number,angle:number,wall:string)
 }
 
 function campusWings(m:Batch,b:Building) {
-  const {id,w,h}=b,wall=walls[id]??'#BEB9AF'
+  const {id,w,d,h}=b,wall=walls[id]??'#BEB9AF'
   for(const p of wings(b)) {
-    // Reserve the outer 85 cm for the reveals, balconies and recessed doors.
     m.box(p.x,p.h/2,p.z,p.w-1.7,p.h,p.d-1.7,wall)
     m.box(p.x,p.h-.08,p.z,p.w,.16,p.d,wall)
     for(const s of towers) {
       const angle=s===1?0:Math.PI
       elevation(facade(m,p.x,p.z+s*p.d/2,angle),b,p,p.w,angle,wall)
       elevation(facade(m,p.x+s*p.w/2,p.z,s*east),b,p,p.d,s*east,wall)
+    }
+    // Rooftop blue solar arrays on 5F east college wings, B6, and A6 (sup3, v1_t080/t140/t215).
+    if((/^(B[1235]|A6)$/.test(id) && p.floors===5) || id==='B6') {
+      roofSolar(m,p.x,p.z,p.w-2.4,p.d-2.4,p.h)
+    }
+    // B3 north lecture hall warm-brown rooftop HVAC unit (v2_t065).
+    if(id==='B3' && p.floors===2) {
+      m.box(p.x+2,p.h+.85,p.z-1,7.5,1.7,5.2,'#7A5B47')
     }
   }
   if(id==='A6') {
@@ -222,58 +277,85 @@ function campusWings(m:Batch,b:Building) {
       f.box(0,4.34,-r,24,.52,.94,color)
     }
     f.box(0,4.53,-2.5,24,.14,3.1,'#8A7866')
+  } else if(id==='A7') {
+    // Iconic white sawtooth northlight skylights on A7 south wing roof (v1_t155).
+    for(let i=-3;i<=3;i++) {
+      const sx=i*7.2, sz=17.5
+      m.box(sx,h+.95,sz,5.6,1.6,12.5,'#E5E7E4',0,0,-.28)
+      m.box(sx-2.6,h+1.05,sz,.14,1.7,12.0,'#5C7A8A')
+    }
   } else if(id==='A8') {
-    // Only the shops occupy the inside corner at grade. Both upper levels are open.
-    m.box(0,2.15,0,14,4.3,14,wall)
-    for(const a of [0,east]) {
-      const f=facade(m,a===0?0:7,a===0?7:0,a)
-      f.box(0,1.65,.03,13.4,3.3,.11,glass)
-      for(let i=-3;i<=3;i++) f.box(i*2,1.6,.12,.1,3.2,.14,'#473E36')
-      f.sign('蜜雪冰城',-3.4,3.57,.17,6.5,1.05,'#D8202C')
-      f.sign('校园超市',3.4,3.57,.17,6.5,1.05,'#18416B')
-      for(const y of [4.3,8.6]) {
-        f.box(0,y+.55,-.23,13.7,1.05,.09,'#819DA6')
-        f.box(0,y+1.11,-.23,14,.08,.14,'#473E36')
-        for(let i=-3;i<=3;i++) f.box(i*2,y+.55,-.17,.055,1.1,.075,dark)
-      }
-      f.box(0,h-.28,-.28,14,.56,.56,wall)
+    // 2F glazed dining pavilion in the south U-recess + lush green rooftop garden terrace (y=8.6m) + shops!
+    const pw=18.5, pd=20, pz=6.5
+    m.box(0,4.3,pz,pw,8.6,pd,'#9E9487')
+    // South & east/west glazed dining walls + colorful storefronts at grade
+    const fS=facade(m,0,pz+pd/2,0)
+    fS.box(0,4.3,.04,pw-.6,8.2,.14,glass)
+    for(let i=-4;i<=4;i++) fS.box(i*2.2,4.3,.12,.12,8.2,.16,'#473E36')
+    fS.box(0,4.3,.14,pw,.24,.22,'#473E36')
+    fS.sign('蜜雪冰城',-4.6,3.55,.2,6.4,1.05,'#D8202C')
+    fS.sign('校园超市',4.6,3.55,.2,6.4,1.05,'#18416B')
+    // Rooftop garden terrace at y=8.6m: lawn beds, planter hedges, glass balustrade & shaded patio tables!
+    m.box(0,8.72,pz,pw-.8,.22,pd-.8,'#5E8847')
+    for(const s of towers) {
+      m.box(s*(pw/2-.5),9.2,pz,.7,.8,pd-1.2,'#426934')
+      m.box(0,9.2,pz+s*(pd/2-.4),pw,.95,.1,'#819DA6')
+      m.box(0,9.72,pz+s*(pd/2-.4),pw,.08,.14,'#473E36')
     }
-    m.box(0,8.47,0,14,.26,14,wall)
-    for(const x of [-6.7,0,6.7]) {
-      m.box(x,h-.26,0,.48,.5,14,wall)
-      m.box(x,(4.3+h)/2,6.7,.48,h-4.3,.48,wall)
+    for(const tx of [-4.5,0,4.5]) for(const tz of [pz-4,pz+4]) {
+      m.box(tx,9.2,tz,1.4,.75,1.4,'#D6CFC2')
+      m.box(tx,9.95,tz,2.3,.09,2.3,'#EFECE4')
     }
-  } else if(id==='B1'||id==='B2') {
-    const {columns,beams}=collegeLink(b)
-    for(const p of columns) m.box(p.x,3.675,p.z,1,7.35,1.25,'#D4CEC4')
-    for(const p of beams) {
-      m.box(p.x,7.925,p.z,p.w,1.15,p.d,'#D4CEC4')
-      m.box(p.x,7.44,p.z,p.w,.18,p.d+.04,'#928C84')
-    }
+    // West wing south-end open stone portal frame + exterior stair to 2F (v1_t155)
+    m.box(-(w/2-6.75),h-.35,d/2+.8,13.5,.7,2.4,wall)
+    for(const s of towers) m.box(-(w/2-6.75)+s*5.8,h/2,d/2+1.2,1.2,h,1.2,wall)
+    for(let k=0;k<10;k++) m.box(-(w/2-6.75),k*.43+.2,d/2+4.8-k*.42,5.4,.28,.45,'#AAA9A4')
   }
 }
 
 function southGate(m:Batch,id:string) {
   const box=m.box.bind(m),silver='#B8BEC1',black='#222426'
   if(id==='G3') {
-    box(-8,1.8,0,5.5,3.6,5,'#96928C')
-    for(const s of towers) {
-      box(-8,1.7,2.5*s,4.5,1.65,.08,glass)
-      box(-8+2.75*s,1.7,0,.08,1.65,4,glass)
-      for(const x of [-9,-7]) box(x,1.7,2.55*s,.08,1.7,.08,silver)
-      m.sign('平安屋',-8,3,2.55*s,3.6,.86,s===1?0:Math.PI,'#28456A','#FFFFFF')
-    }
-    box(-8,3.5,0,5.58,.2,5.08,dark)
-    for(let i=0;i<16;i++) {
-      const x=1.75+i*.52
-      box(x,.75,0,.07,1.5,.39,silver)
+    // Rebuilt G3 (u_07, amap_1): EAST-side (+X) pale warm-grey horizontal-brick guardhouse (平安屋)
+    // + 2.5m westward roof overhang canopy + glazed security booth + turnstile + central retractable gate + WEST pier!
+    const brick='#9E9B94', joint='#7B7872'
+    // Guardhouse main room on EAST (+X = +9.5, z = -2.2, 6x5x3.6m)
+    box(9.5,1.8,-2.2,6.0,3.6,5.0,brick)
+    for(let j=1;j<=8;j++) box(9.5,j*.38,-2.2,6.04,.025,5.04,joint)
+    // Parapet & 2.5m westward roof overhang canopy extending to local x = +5.2 (y=2.9..3.6m)
+    box(8.85,3.25,-2.2,7.3,.7,5.2,brick)
+    box(8.85,3.63,-2.2,7.4,.12,5.3,dark)
+    // Glazed security booth window under overhang (+5.6..+6.8) + pedestrian turnstile + pier at +5.3
+    box(6.2,1.45,-2.2,1.2,2.9,3.6,glass)
+    for(const s of towers) box(6.2,1.45,-2.2+s*1.8,1.25,2.9,.1,silver)
+    box(5.3,1.2,0,.9,2.4,.9,brick)
+    box(5.3,2.46,0,.98,.12,.98,dark)
+    // North facade (facing campus): narrow vertical window, glass door & compact dark-blue '平安屋' plaque (1.2x0.36m)
+    box(11.1,1.7,-4.74,.95,1.8,.08,glass)
+    box(8.8,1.25,-4.74,1.6,2.5,.08,glass)
+    box(8.8,1.25,-4.77,.09,2.5,.1,silver)
+    m.sign('平安屋',8.8,2.82,-4.78,1.2,.36,Math.PI,'#1E3D66','#FFFFFF')
+    // Central dual carriageway (-5.8 .. +5.2): stainless scissor retractable gate + central blue-white barriers
+    for(let i=0;i<18;i++) {
+      const x=-5.4+i*.58
+      box(x,.77,0,.07,1.54,.39,silver)
       box(x,.11,0,.2,.22,.45,black)
-      for(const s of towers) box(x+.24,.79,s*.08,.06,1.26,.06,silver,0,s*.41)
+      for(const s of towers) box(x+.27,.81,s*.08,.06,1.28,.06,silver,0,s*.41)
     }
-    box(10.16,.75,0,.68,1.5,.45,silver)
-    box(10.16,1.18,.23,.48,.13,.04,'#B3262C')
+    box(4.8,.77,0,.64,1.54,.45,silver)
+    box(4.8,1.22,-.24,.46,.13,.04,'#B3262C')
+    // Central blue-white traffic divider barriers with solid base & blue recognition post (u_07)
+    for(let k=0;k<4;k++) {
+      box(-.4,.12,-2.2-k*1.15,.44,.24,.98,'#565B60')
+      box(-.4,.58,-2.2-k*1.15,.22,.82,.96,k%2?white:'#25579B')
+    }
+    box(4.4,.85,-3.6,.38,1.7,.38,'#25579B')
+    // WEST side (-X = -6.5, z = 0): single square pale-grey horizontal-brick gate pier connecting south fence!
+    box(-6.5,1.25,0,1.0,2.5,1.0,brick)
+    box(-6.5,2.56,0,1.08,.12,1.08,dark)
     return
   }
+  // G2 (South-East Gate 2)
   for(const s of towers) {
     box(s*7,1.66,0,1.2,3.32,1.2,'#797F85')
     box(s*7,3.6,0,1.07,.56,1.07,'#FFE4AA')
@@ -286,12 +368,9 @@ function southGate(m:Batch,id:string) {
   box(10,1.86,0,3.5,2,3.9,glass)
   box(10,2.98,0,3.6,.24,4,black)
   for(const s of towers) for(const x of [8.27,10,11.73]) box(x,1.86,s*1.93,.14,2,.14,silver)
-  for(let i=0;i<10;i++) {
-    box(-11.71+i*.38,.97,.05,.38,.16,.1,i%2?white:'#C62327')
-    box(-11.71+i*.38,.42,-.05,.065,.84,.1,i%3?white:'#275593')
-  }
-  for(const y of [.14,.77]) box(-10,y,-.05,3.8,.09,.1,'#275593')
-  box(-11.73,.52,0,.34,1.04,.2,'#C62327')
+  // Compact interior boom barrier cleanly inside G2 carriageway (never protruding onto west grass!)
+  box(-5.8,.52,-1.6,.34,1.04,.24,'#C62327')
+  for(let i=0;i<9;i++) box(-5.5+i*.38,.95,-1.6,.38,.14,.09,i%2?white:'#C62327')
 }
 
 function grandstand(m:Batch,{w,h,d}:Building) {
@@ -322,7 +401,6 @@ function grandstand(m:Batch,{w,h,d}:Building) {
     for(let j=-2;j<=2;j++) m.box(a+j,24,z-t*.27,.8,1.6,.12,white)
   }
 }
-
 
 // Local origin at grade, +X east and -Z north, also used by replacement GLBs.
 export function blockModel(b:Building) {
@@ -396,32 +474,20 @@ export function blockModel(b:Building) {
   } else if(id==='P3_TECH') {
     for(const s of towers) wing(0,s*(d/4+5),w,d/2-10,0,16,4,white,'tech')
     wing(0,0,20,20,8,8,2,stone,'glass')
-    for(const a of [-1,0,1]) wing(0,a*58,w-4,23,16,20,5,white,'tech')
+    for(const a of [-61,-28,24]) wing(0,a,w-4,20,16,20,5,white,'tech')
   } else if(id==='G1') {
     for(const s of towers) {
-      box(0,7.6,s*13.55,w,1.8,16.1,stone)
-      for(let i=0;i<6;i++) box(-12+i*4.8,3.4,s*19,1.5,6.8,5.2,stone)
-      box(0,2,s*6.4,5,4,2,glass)
-      box(0,4,s*6.4,6,.4,2.5,white)
+      box(-43,7.9,s*21.5,90,1.2,10,stone)
+      for(let i=0;i<14;i++) box(-86+i*6.5,3.6,s*21.5,1.2,7.3,9.5,stone)
     }
-    box(1,1.85,0,4,3.7,11,stone)
-    box(1,.36,0,4.2,.72,11.4,dark)
-    for(let a=-3;a<=3;a+=2) box(3.02,2.2,a,.04,2.97,.04,'#87887e')
-    m.sign('上海电力大学',3.06,2.3,0,10.7,2.2,east,'#dfded4','#173666')
-    m.disk(6,.44,0,7,.88,11,'#a62f35')
-    m.sign('S U E P',9.54,.53,0,6,1,east,'#ac343c','#ffe97d')
-    m.add('rock',-43.7,1.5,0,4,3.5,11,'#bdaf9e')
-    m.sign('务实致用   明理致远',-41.6,1.7,0,8,1.2,east,'#bdaf9e','#a33126')
+    box(3,1.85,0,4,3.7,11,stone)
+    m.sign('上海电力大学',5.06,2.3,0,10.7,2.2,east,'#dfded4','#173666')
   } else if(id==='G2'||id==='G3') {
     southGate(m,id)
   } else if(id==='B4') {
-    wing(0,0,w,d,0,9,2,'#ad5841')
-    for(const s of towers) box(0,11.55,s*12.15,w,.8,24.9,'#b65f46',0,0,s*.235)
-    box(-w/2,5,0,.2,9.8,25,dark)
-    for(let i=-23;i<=23;i++) {
-      const rise=5.55-Math.abs(i)*.235
-      box(-w/2,9+rise/2,i,.24,rise,1,Math.abs(i)<13?glass:'#a3513e')
-    }
+    box(0,7,-13.5,46,14,19,'#A83B2A')
+    box(9,8.75,8.5,28,17.5,25,'#A83B2A')
+    box(-13.5,4.4,13,17,8.8,16,'#A83B2A')
   } else if(id==='D3') {
     grandstand(m,b)
   } else if(id==='C10') {
@@ -435,7 +501,7 @@ export function blockModel(b:Building) {
       solar(p.x,p.z,p.w-3,p.d-2)
     }
   } else if(id==='D2') {
-    wing(0,0,w,d,0,h,2,'#A5A6A3')
+    box(0,8.75,0,w,h,d,'#B2B0AA')
   } else if(id==='AIR_DOME') {
     m.add('crown',0,0,0,w,2*h,d,'#EFEFEF')
   } else campusWings(m,b)
@@ -456,7 +522,6 @@ export function arcade() {
     for(const x of [-21,-13.5,-6]) lights.box(x,underside-.05,z,5.4,.02,.16,'#FFE1AC')
   }
   for(const z of [122,126,130,134]) litBeam(z,4.7)
-  // P06 looks west under the lower gallery at z=105.
   for(const z of [101,105,109]) litBeam(z,4.6)
   const strips=lights.finish('南连廊灯带',false)
   const warm=new T.MeshBasicMaterial()
@@ -464,7 +529,6 @@ export function arcade() {
   m.group.add(strips)
   m.sign('公共教学楼',-13.5,5.3,136.03,10,1.18,0,sand,'#CBB382')
   m.sign('二号教学楼',-26,2.35,134.61,.88,3.82,0,'#33363A','#FFFFFF')
-  // Enclosed second-floor galleries span the full depth of the museum links.
   for(const z of [82,105]) {
     m.box(-13.5,6.4,z,29.8,2.8,11.65,glass)
     for(const y of [4.8,8]) slabs.box(-13.5,y,z,29.8,.4,12,stone)

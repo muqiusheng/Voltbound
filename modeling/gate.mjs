@@ -4,8 +4,6 @@ const stone='#d4cec4', joint='#928c84', black='#25282c', white='#e5e6e2'
 const east=Math.PI/2
 
 function garden(m) {
-  // A half ellipse in plan, falling towards the road. Plant beds and letters
-  // follow the same grade, including the curved outer edge of the red foliage.
   const grade=x=>1.09-.15*(x-3)
   function bed(width,depth,lift,color) {
     const pts=[]
@@ -37,7 +35,7 @@ function garden(m) {
     const pts=[]
     for(let k=0;k<4;k++) for(let j=0;j<=6;j++) {
       const a=-(k+j/6)*Math.PI/2
-      pts.push([-21+(k===0||k===3?1:-1)*(halfX-r)+r*Math.cos(a),
+      pts.push([-18+(k===0||k===3?1:-1)*(halfX-r)+r*Math.cos(a),
         y,(k<2?-1:1)*(halfZ-r)+r*Math.sin(a)])
     }
     m.panel(pts,color)
@@ -50,7 +48,7 @@ function garden(m) {
   island(13.28,5.03,1.93,.48,'#3c632f')
   island(12.6,4.37,1.5,.51,'#9fae58')
   for(const t of sides) for(let j=0;j<36;j++) {
-    const x=-32.6+j*.65
+    const x=-29.6+j*.65
     const curve=u=>t*(2.52+.98*Math.sin(.37*u))
     for(const [w,y,c] of [[.84,.62,'#763a37'],[.48,.69,'#537b36']]) {
       const a=curve(x),b=curve(x+.65)
@@ -59,46 +57,58 @@ function garden(m) {
   }
 }
 
-function motto(m,x) {
-  const f=m.facade(east,x+2,0)
+function motto(m,x,z) {
+  const f=m.facade(east,x+2,z)
   const rim=[[-5.5,.12],[5.5,.12],[5.32,1.82],[4.4,2.75],[1.1,3.18],[-3.86,2.96],[-5.19,2.33]]
-  const face=rim.map(([u,y])=>f.pos(.94*u,y*.9+.09,0))
-  const back=rim.map(([u,y])=>f.pos(u,y,3.9))
+  const face=rim.map(([u,y])=>f.pos(.94*u,y*.9+.35,0))
+  const back=rim.map(([u,y])=>f.pos(u,y+.28,3.9))
   m.panel(face,'#c9b49a')
   m.panel([...back].reverse(),'#a38d74')
   for(let i=0;i<rim.length;i++) {
     const j=(i+1)%rim.length
-    const edge=k=>f.pos(...rim[k],.66)
+    const edge=k=>f.pos(rim[k][0],rim[k][1]+.28,.66)
     m.panel([face[i],edge(i),edge(j),face[j]],i%2?'#b9a189':'#b59b7f')
     m.panel([edge(i),back[i],back[j],edge(j)],'#9e876e')
   }
-  f.sign('motto',0,.96,-.026,8.77,1.16,'#a4251d')
+  f.sign('motto',0,1.22,-.026,8.77,1.16,'#a4251d')
 }
 
-export function gate(m,{w,x}) {
+export function gate(m,{x,z:gz}) {
+  // Straight 90m x 10m 2-story stone colonnades running continuously from B1/B2 west walls
+  // (world x=328 -> local -88) straight to 6-ribbed gate endwalls (world x=418 -> local +2).
+  // Symmetric at local z = ±21.5 (33m clear boulevard between them, 4.1m daylight slot to B1/B2).
   for(const s of sides) {
-    const z=19*s
-    // Independent porticoes. No roof, cross beam or fascia spans either lane.
-    for(const t of sides) m.part('columns',-1.75,0,z+t*1.65,stone)
-    for(const t of sides) for(let i=1;i<=3;i++) m.box(-12.25-i*3.5,3.675,z+t*1.65,1.05,7.35,1.28,stone)
-    m.box(-5.25,7.925,z,w+10.5,1.15,5,stone)
-    m.box(-5.25,7.44,z,w+10.38,.18,5.04,joint)
-    for(let j=-3;j<7;j++) m.box(-12.25+3.5*j,7.18,z,1.03,.34,4.46,stone)
-    const end=m.facade(east,w/2,z)
-    end.box(0,0,0,5,.74,3.67,'#aaa599')
-    end.box(0,.74,1.08,4.75,6.62,.31,'#655f58')
-    end.part('ribs',0,0,.525,stone)
-    for(const t of sides) end.box(2.24*t,.74,1.05,.52,6.61,2.6,stone)
-    for(let j=1;j<=9;j++) end.box(0,.79+j*.65,.024,4.7,.026,.075,joint)
+    const cz=21.5*s
+    const colStart=-88, colEnd=2, colLen=colEnd-colStart, colMid=(colStart+colEnd)/2
+    // Flat 2F roof fascia & parapet slab (10m wide N-S, h=7.35..8.50m)
+    m.box(colMid,7.925,cz,colLen,1.15,10,stone)
+    m.box(colMid,7.44,cz,colLen-.12,.18,10.04,joint)
+    m.box(colMid,8.56,cz,colLen,.12,10.08,'#b5afa5')
+    // 14 evenly spaced pairs of stately 2-story square stone piers
+    for(let i=0;i<14;i++) {
+      const px=-86+i*6.5
+      for(const t of sides) m.box(px,3.675,cz+t*4.1,1.15,7.35,1.15,stone)
+      m.box(px,7.18,cz,1.1,.34,9.4,stone)
+    }
+    // Subtle tie beams bridging the 4.1m light slot to B1/B2 at x=328 (-88) and x=384 (-32)
+    for(const tx of [-86,-34]) {
+      m.box(tx,7.925,cz+s*7.1,4.2,1.1,4.4,stone)
+      m.box(tx,3.675,cz+s*7.1,1.15,7.35,1.15,stone)
+    }
+    // Full 10m-wide open 6-ribbed stone gate endwall facing east (world x=418 -> local +2, sup5)
+    const end=m.facade(east,colEnd,cz)
+    end.box(0,0,0,10,.74,3.8,'#aaa599')
+    for(let r=0;r<6;r++) end.box(-4.25+r*1.7,.74,.42,.54,6.62,1.18,stone)
+    for(const t of sides) end.box(4.74*t,.74,1.1,.52,6.62,2.7,stone)
+    end.box(0,7.06,.42,9.8,.32,1.25,stone)
 
-    const booth=m.facade(east,9.2,s*15.1)
+    const booth=m.facade(east,9.2,s*14.8)
     booth.box(0,0,0,2.47,1,3.04,'#a4aaac')
     booth.box(0,1,.095,2.28,1.56,2.85,'#486373','glass')
     booth.box(0,2.56,-.17,2.81,.31,3.38,white)
     booth.box(0,2.87,-.21,2.89,.12,3.46,'#55595a')
     for(const t of sides) for(const r of [.015,2.86]) booth.box(t*1.14,1,r,.17,1.56,.17,white)
     for(const r of [.04,1.42,2.91]) booth.box(0,1,r,.078,1.56,.091,white)
-    // Compressed scissors and drive housing leave the middle of each lane free.
     for(let j=0;j<12;j++) {
       const u=s*(5.68+j*.32)
       for(const t of sides) m.box(2.06+t*.04,.72,u,.065,1.23,.064,black,0,t*.32)
@@ -118,5 +128,6 @@ export function gate(m,{w,x}) {
   for(let i=-2;i<=2;i++) wall.box(i*2.2,.34,0,2.177,2.46,1.2,i%2?'#c2c5c6':'#cccece')
   wall.sign('gate',0,1.19,-.022,9.58,1.31,'#162956')
   garden(m)
-  motto(m,387-x)
+  // Motto stone relocated to East Ceremonial Plaza head at world (292, -6) west of East Ring Road!
+  motto(m,292-x,-6-gz)
 }

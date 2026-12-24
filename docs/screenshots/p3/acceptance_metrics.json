@@ -1,0 +1,68 @@
+{
+  "init": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "methods": [
+      "waitUntilReady",
+      "setFixedCamera",
+      "setCameraMode",
+      "teleportPlayer",
+      "setFlyNoclip",
+      "setFlySpeed",
+      "teleportFly",
+      "stepFly",
+      "getFlyState",
+      "resetPlayer",
+      "stepMovement",
+      "getPlayerState",
+      "getPerformanceStats",
+      "startRushMode",
+      "stopRushMode",
+      "getRushState"
+    ],
+    "perf": {
+      "drawCalls": 72,
+      "triangles": 661102,
+      "fps": 16.369994259460935,
+      "lastFrameMs": 6.199999999999818,
+      "avgFrameMs": 61.087376339307895
+    },
+    "browser": "Microsoft Edge 159.0.4402.78",
+    "resolution": "1920x1080"
+  },
+  "fly_test": {
+    "active": true,
+    "climbedOnPitch": true,
+    "noclipPassedWall": true,
+    "collisionBlockedWall": true
+  },
+  "traversal": {
+    "go": {
+      "ok": true
+    },
+    "back": {
+      "ok": true
+    },
+    "brsCrossOk": true,
+    "overpassCrossOk": true,
+    "rushWon": true,
+    "rushElapsed": 64.3
+  },
+  "performance": {
+    "durationSec": 15,
+    "samples": 682,
+    "pctUnder33_3ms": 80.35,
+    "avgMs": 22.01,
+    "p95Ms": 37.1,
+    "maxMs": 188.2,
+    "renderer": {
+      "drawCalls": 15,
+      "triangles": 341272,
+      "fps": 73.22084442417602,
+      "lastFrameMs": 12.200000000000728,
+      "avgFrameMs": 13.657313130764994
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": []
+}

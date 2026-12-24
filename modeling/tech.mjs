@@ -10,7 +10,7 @@ export function tech(m,{w,d,h}) {
     m.box(0,2,z,w-7,4,depth-7,charcoal)
     m.box(0,6,z,w-3,4,depth-3,'#59585b')
     m.box(0,12,z,w-2,7.9,depth-2,porcelain)
-    m.box(0,15.84,z,w-.34,.32,depth-.34,metal)
+    m.box(0,15.78,z,w-.36,.28,depth-.36,metal)
     for(const t of sides) for(const [f,len,redBase] of [
       [m.facade(t===1?0:Math.PI,0,z+t*depth/2),w,false],
       [m.facade(t*Math.PI/2,t*w/2,z),depth,s===-1 && t===-1]
@@ -54,9 +54,10 @@ export function tech(m,{w,d,h}) {
     }
     for(let i=-6;i<=6;i++) f.box(i*1.6,8.4,.08,.12,7.27,.23,charcoal)
   }
-  // Parallel slabs, two on the north podium and one on the south.
+  // Parallel slabs: two on north podium (-61, -28) and one on north edge of south podium (+24),
+  // symmetrically framing the 20m aerial skybridge and leaving south podium roof open as a terrace!
   const width=w-6, towerDepth=19.8
-  for(const z of [-61,-28,47]) {
+  for(const z of [-61,-28,24]) {
     m.box(0,26,z,width-1.6,20,towerDepth-1.4,white)
     for(const t of sides) {
       const f=m.facade(t===1?0:Math.PI,0,z+t*towerDepth/2)
