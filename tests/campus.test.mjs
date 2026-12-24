@@ -135,6 +135,13 @@ test('Phase 3 structural calibrations: dry A0 bay, aligned gates, sports layout,
   const basket = sports[1]
   assert.equal(dome.z, -110)
   assert.ok(dome.z + dome.d / 2 < basket.z - basket.d / 2)
+  assert.ok(blocked(-10, 242, 1), 'C10 southwest annex')
+  assert.equal(blocked(-21, 242, 0), false, 'passage between C2 and C10')
+  for (const x of [-10, 0, 6, 18])
+    assert.equal(blocked(x, 254.5, 0), false, 'C10 south sidewalk at x=' + x)
+  assert.equal(blocked(40, 225, 10), false, 'open sky above C10 river terrace')
+  assert.ok(blocked(40, 225, 4), 'dining floors below C10 terrace')
+
   // B1/B2/B5 are closed 4-sided courtyards (blocked on all 4 wings including west wing)
   for (const id of ['B1', 'B2', 'B5']) {
     const b = buildings.find(x => x.id === id)

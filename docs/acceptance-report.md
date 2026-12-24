@@ -121,3 +121,13 @@
 - **最终验收（24 机位全绿）**：`node modeling/export.mjs`、`npm run typecheck`、`npm test`（**13 / 13 通过**，新增 `BR_ARCH` 间距与 `A2–A3` 连廊断言）、`npm run build` 均为 **0 报错**；Playwright 全自动验证 `BR_S`/`BR_ARCH`/`BR_MID_N`/`BR_OVERPASS` 四桥通行、自由穿梭与《赶早八》（`64.3s`）全过且 **0 报错**；独立视觉复审 **4/4 分项 `ALL PASS`**（零穿模、零 Z-fighting）：
   - 6 处补充修复专项拼图：[CONTACT_6FOLLOWUP_P3.jpg](./screenshots/p3/CONTACT_6FOLLOWUP_P3.jpg)
   - 三处重点特写：[P3_U1_BR_ARCH_A3.png](./screenshots/p3/P3_U1_BR_ARCH_A3.png) · [P3_U2_A2A3_ARCADE.png](./screenshots/p3/P3_U2_A2A3_ARCADE.png) · [P3_U3_BR_MID_N_EAST.png](./screenshots/p3/P3_U3_BR_MID_N_EAST.png)
+
+### 4. Phase 3 专项重建：`C10` 第一食堂（`gpt-6.3-astra` 中等推理强度 + 多轮实拍终审，2026-12-24）
+- **全面按实拍（`u_11`–`u_17`）与航拍（`v2_t0800/0900/1050/2250`）重建 `C10_canteen_1.glb`（`14,021` 三角面）**：
+  - **消除南梯与车棚穿模**：拆除原外凸 5.4m U 形钢梯，重建齐平南墙的内嵌西→东顺直砖护栏玻璃梯（上方配阶梯斜切白底灰砖悬挑墙，平滑斜底板零锯齿）；银灰 C 型弯曲钢肋白色弧形车棚独立退让至 `x = 1..27, z = 250.1..253.3`，下方 14 黄 + 14 深色单车单排齐整零重叠，车棚与楼梯及人行道均留充裕净空。
+  - **补全西南 2F 附楼翼**：`16.95m × 15.0m × 8.6m`（与 `C2` 保留 `6.0m` 步行通道），北向 1F 校园商铺挑檐+3 级石阶、南向 1F 浅灰砖百叶风口与 2F 3 根白顶梁内凹玻璃阳台。
+  - **还原南立面悬挑双层竖向格栅与东侧 3F L 形退台大露台**：主楼南立面 2F–3F 向前悬挑 2m 深灰砖框 + 35 道浅暖灰竖向细百叶格栅 `#B5AEA2`（保留西端 2F–3F 通高开敞槽与 2 根横梁）；3F 呈 L 形退台，在东侧 2F 屋面留出三角形暖红褐木纹大露台 `#7A4E3E`（配玻璃栏杆、5 跨暖光东窗、东北内角白顶玻璃楼梯亭），屋顶收敛为 1 组中东 4 排光伏 + 真实油烟空调机组集群。
+  - **西立面、配色与天桥接驳**：外墙由发黑 `#464B52` 校准为中性深灰砖 `#5B6066`；`modeling/signs.ps1` 支持竖排书法，还原西北角竖排立体字“第一食堂”与西北平滑斜底外梯、12 扇深凹窄竖窗 + 1 扇宽角窗与 2F 玻璃外廊；`BR_OVERPASS` 西支臂（`arm = 33.9, width = 4.0`，青绿防滑面 `#469BA0`）齐平接入 `C10` 东南 2F 内凹门厅（删除旧红补丁块，零穿墙零 Z-fighting），东侧地面铺装改为贴合斜墙的梯形砖带。
+- **验收证据**：`node modeling/export.mjs`、`npm run typecheck`、`npm test`（**13 / 13 通过**，新增 `C10` 附楼、南人行道与东露台开敞断言）、`npm run build` 均 **0 报错**；RTX 4050 1080p 压测 **100% 帧耗时 ≤ 33.3ms（`180.2 FPS`，P95 `6.0 ms`）**，**0 控制台/网络报错**；8 机位严格视觉与几何审查 **`ALL PASS`**：
+  - `C10` 六角度专项拼图：[CONTACT_6C10_P3.jpg](./screenshots/p3/CONTACT_6C10_P3.jpg)
+  - 重点单图：[C10_1_SW_USER_ANGLE.png](./screenshots/p3/C10_1_SW_USER_ANGLE.png) · [C10_2_SOUTH_LOUVERS_SHED.png](./screenshots/p3/C10_2_SOUTH_LOUVERS_SHED.png) · [C10_3_WEST_FACADE.png](./screenshots/p3/C10_3_WEST_FACADE.png) · [C10_4_SE_OVERPASS_TERRACE.png](./screenshots/p3/C10_4_SE_OVERPASS_TERRACE.png) · [C10_5_EAST_AERIAL_ROOF.png](./screenshots/p3/C10_5_EAST_AERIAL_ROOF.png) · [C10_6_NW_AERIAL.png](./screenshots/p3/C10_6_NW_AERIAL.png)

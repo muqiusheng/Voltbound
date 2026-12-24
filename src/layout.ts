@@ -26,7 +26,7 @@ export const bay = {west:62,east:176,halfDepth:13}
 export const pools = [[bay.west,riverX(0)],[riverX(0),bay.east]].map(([a,b])=>
   ({x:(a+b)/2,z:0,w:b-a,d:2*bay.halfDepth}))
 export const overpass = {id:'BR_OVERPASS',x:61,z:260,west:38,east:84,width:7,arch:false}
-export const upperWalk = {z:overpass.z+2.5,y:4.65,width:4.2,west:38,east:85,arm:35.8,ramp:3}
+export const upperWalk = {z:overpass.z+2.5,y:4.65,width:4.2,west:38,east:85,arm:33.9,ramp:3}
 export const bridgePiers = [38,46,54,65,76,85].map(x=>({x,z:upperWalk.z}))
 bridgePiers.push({x:upperWalk.arm,z:251.5},{x:upperWalk.east,z:255.4})
 export const bridgeStairs = [

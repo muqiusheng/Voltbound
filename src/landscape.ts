@@ -409,7 +409,7 @@ function archRibs(group:T.Group, b:Bridge, count:number) {
 function overpass(p:Batch, lights:Batch, b:Bridge) {
   const { west, east, z, width } = b, mid = (west + east) / 2, len = east - west
   const floor = deckHeight(b, mid), { y: top, z: axis, width: span, arm, ramp } = upperWalk
-  const half = span / 2, left = arm - half, right = upperWalk.east + half
+  const half = span / 2, armW = 4.0, armHalf = armW / 2, left = arm - armHalf, right = upperWalk.east + half
   const north = axis - half, south = axis + half
   function railing(x:number, start:number, end:number, finish:number, y = top, rise = 0, lit = true) {
     const dx = end - x, dz = finish - start, run = Math.hypot(dx, dz), count = Math.ceil(run / 1.85)
@@ -433,12 +433,12 @@ function overpass(p:Batch, lights:Batch, b:Bridge) {
     const tilt = -side * Math.atan2(floor, ramp)
     p.box(mid + side * (len + ramp) / 2, floor / 2 - .06, z, Math.hypot(ramp, floor), .12, width, '#4B5742', 0, tilt)
   }
-  function girder(x:number, start:number, end:number, finish:number) {
+  function girder(x:number, start:number, end:number, finish:number, w = span) {
     const length = Math.hypot(end - x, finish - start), yaw = Math.atan2(start - finish, end - x)
-    const cx = (x + end) / 2, cz = (start + finish) / 2
-    p.box(cx, top - .07, cz, length, .14, span, '#66504a', yaw)
+    const cx = (x + end) / 2, cz = (start + finish) / 2, hw = w / 2
+    p.box(cx, top - .07, cz, length, .14, w, '#469BA0', yaw)
     for (const side of sides) {
-      const a = cx + side * (half - .13) * Math.sin(yaw), v = cz + side * (half - .13) * Math.cos(yaw)
+      const a = cx + side * (hw - .13) * Math.sin(yaw), v = cz + side * (hw - .13) * Math.cos(yaw)
       p.box(a, top - .33, v, length, .41, .14, red, yaw)
       for (const y of [top - .15, top - .53]) p.box(a, y, v, length, .075, .36, red, yaw)
       lights.box(a, top + .016, v, length, .036, .065, gold, yaw)
@@ -446,16 +446,15 @@ function overpass(p:Batch, lights:Batch, b:Bridge) {
     const count = Math.ceil(length / 1.45)
     for (let i = 0; i < count; i++) {
       const t = (i + .5) / count
-      p.box(x + (end - x) * t, top - .31, start + (finish - start) * t, .13, .34, span - .3, '#792821', yaw)
+      p.box(x + (end - x) * t, top - .31, start + (finish - start) * t, .13, .34, w - .3, '#792821', yaw)
     }
   }
   girder(left, axis, right, axis)
-  girder(arm, 249, arm, north)
+  girder(arm, 249.78, arm, north, armW)
   girder(upperWalk.east, bridgeStairs[1].z, upperWalk.east, north)
-  p.box(32.8, top - .12, 250.7, 1.8, .24, 2.1, red)
-  railing(left, 251.75, left, south)
-  railing(arm + half, 249, arm + half, north)
-  railing(arm + half, north, right - span, north)
+  railing(left, 249.8, left, south)
+  railing(arm + armHalf, 249.8, arm + armHalf, north)
+  railing(arm + armHalf, north, right - span, north)
   railing(right, bridgeStairs[1].z, right, south)
   railing(right - span, bridgeStairs[1].z, right - span, north)
   railing(left, south, upperWalk.west - flight.width / 2, south)
@@ -466,7 +465,8 @@ function overpass(p:Batch, lights:Batch, b:Bridge) {
     const baseY = inRiver ? -.95 : 0
     const colH = 3.68 - baseY
     p.disk(x, baseY + colH / 2, station, 1.05, colH, 1.05, concrete)
-    p.box(x, 3.86, station, along ? 1.3 : 4.38, .45, along ? 4.38 : 1.3, concrete)
+    const cap = along ? 4.38 : x === arm ? 4.0 : 4.38
+    p.box(x, 3.86, station, along ? 1.3 : cap, .45, along ? cap : 1.3, concrete)
   }
   const { run, landing, steps, width: stairWidth } = flight, rise = top / 2
   for (const { x, z: start, dir } of bridgeStairs) {
@@ -839,7 +839,6 @@ function cycleParking(p:Batch, rings:Batch) {
   // Every shared-bike row strictly parked on paved hardscape (ZERO bikes on grass!).
   for (const [x, z, count] of [
     [-46, 134, 10],       // A2 south arcade paved apron (clear of columns & central portal)
-    [12, 252.5, 14],      // C10 south paved shelter bay
     [-258, 251, 11],      // D2 unified granite square
     [303, 333, 7]         // G2 gate paved apron
   ]) for (let i = 0; i < count; i++) bike(x + i * .86, z, '#E8B923')
@@ -849,15 +848,22 @@ function cycleParking(p:Batch, rings:Batch) {
     [-90.6, 204, 10, '#E8B923'],
     [160.5, 44, 12, '#E8B923']
   ] as const) for (let i = 0; i < count; i++) bike(bx, bzStart + i * 1.65, col)
-  for (let i = 0; i < 19; i++) bike(11 + i, 254.4, ['#42494e', '#cbcec6', '#748998'][i % 3])
-  for (const x of [10.8, 15.4, 20, 24.6, 29.2]) {
-    p.box(x, 1.69, 252, .16, 3.22, .16, iron)
-    p.box(x, 3.0, 252.78, .12, .12, 1.86, iron, 0, 0, -.52)
-    p.box(x, 3.45, 253.5, .13, .12, 3.32, iron)
+  for (let i = 0; i < 14; i++) bike(2.2 + i * .85, 251.7, '#E8B923')
+  for (let i = 0; i < 14; i++) bike(14.3 + i * .85, 251.7, ['#42494e', '#cbcec6', '#748998'][i % 3])
+
+  // Each rib follows the same two parabolic arcs as the polycarbonate sheets.
+  const ribs = [1, 6.2, 11.4, 16.6, 21.8, 27], silver = '#9EA4A8'
+  for (const x of ribs) {
+    p.box(x, 1.275, 250.3, .13, 2.55, .13, silver)
+    p.box(x, 2.36, 250.95, .1, .1, Math.hypot(1.3, 1.14), silver, 0, 0, -Math.atan2(1.14, 1.3))
   }
-  for (let i = -3; i <= 3; i++) {
-    const a = i * .1
-    p.box(16, 3.62 + 5.5 * (Math.cos(a) - 1), 253.5 + 5.5 * Math.sin(a), 28, .105, .565, '#f2f3f1', 0, 0, a)
+  const height = (t:number) => 3.05 - (t < 0 ? .5 : .2) * t * t
+  for (let i = -4; i < 4; i++) {
+    const a = height(i / 4), b = height((i + 1) / 4)
+    const z = 251.7 + (i + .5) * .4, y = (a + b) / 2
+    const depth = Math.hypot(.4, b - a), tilt = Math.atan2(a - b, .4)
+    p.box(14, y, z, 26, .06, depth, '#ECEEEB', 0, 0, tilt)
+    for (const x of ribs) p.box(x, y - .085, z, .1, .115, depth, silver, 0, 0, tilt)
   }
 }
 
@@ -1168,7 +1174,7 @@ function pavingNetwork(g:Batch, p:Batch) {
   // 6. Per-wing brick aprons (frees all 14 courtyard gardens!) + walkways + stair landing pads.
   const brickAdd = (...rect:Rect) => brickPads.push(rect)
   for (const b of buildings) {
-    if (b.id === 'D3' || b.id === 'B4' || b.id === 'AIR_DOME' || b.id === 'A8' || /^G[123]$/.test(b.id)) continue
+    if (b.id === 'D3' || b.id === 'B4' || b.id === 'AIR_DOME' || b.id === 'A8' || b.id === 'C10' || /^G[123]$/.test(b.id)) continue
     for (const w of wings(b)) brickPads.push(bounds(b.x + w.x, b.z + w.z, w.w, w.d, 2.6))
   }
   // A8 riverside apron strictly clipped west of river bank!
@@ -1196,9 +1202,9 @@ function pavingNetwork(g:Batch, p:Batch) {
   brickAdd(-251, -245, -72, -54)     // AIR_DOME south connector to Basketball
   brickAdd(-219, -196, -225, -219)   // TENNIS east connector to West Ring
   brickAdd(-248, -242, -197, -178.2) // TENNIS south connector to North Ring
-  // Farm west brick sidewalk (u_21) + C10 barrel bike shelter brick pad + P3_DORM_NORTH linked to north axis + bridge abutment pads.
+  // Farm west brick sidewalk (u_21) + C10 south bike shelter brick pad + P3_DORM_NORTH linked to north axis + bridge abutment pads.
   brickAdd(322, 326, 114, 256)
-  brickAdd(6, 31, 249, 257)
+  brickAdd(-19, 38.05, 249.5, 256.5)
   brickAdd(-6, 92, -236, -228); brickAdd(46, 54, -236, -178.2)
   brickAdd(-370, -352, 18, 36); brickAdd(-361, -352, -96, -76)
   brickAdd(axis.east_m! - 4, axis.east_m! + 4, -248, -224)
@@ -1302,17 +1308,25 @@ function pavingNetwork(g:Batch, p:Batch) {
   }, 1), metres.asphalt, [...baseCuts, ...plazaPads])
   courtMesh.name = 'courtyardAsphalt'
 
-  const brickMesh = pavingMesh(brickPads, .08, groundMat({
+  const brickMat = groundMat({
     color: brickColor, map: texture('brickPaver'), roughness: .94, metalness: 0, envMapIntensity: .16
-  }, 1), metres.brickPaver, [...baseCuts, ...plazaPads, ...northBankClear, ...courtAsphalt])
+  }, 1)
+  const brickMesh = pavingMesh(brickPads, .08, brickMat, metres.brickPaver, [...baseCuts, ...plazaPads, ...northBankClear, ...courtAsphalt])
   brickMesh.name = 'sidewalks'
+
+  // Exact trapezoidal brick apron hugging C10's diagonal east riverside facade (+2.0m uniform margin, zero grass jutting!).
+  const c10Apron = groundMesh([
+    0, .08, 190.85,  0, .08, 249.5,  54.8, .08, 190.85,
+    54.8, .08, 190.85,  0, .08, 249.5,  38.05, .08, 249.5
+  ], brickMat, metres.brickPaver)
+  c10Apron.name = 'c10DiagonalApron'
 
   // Keep trees & hedges cleanly off both coral park ribbons too!
   const coralClear:Rect[] = [
     [131, 149, 93, 152], [125, 141, 150, 170],
     [210, 307, -150.5, -145.5], [244, 300, -166, -130]
   ]
-  g.group.add(streetMesh, plazaMesh, northBankWalk, courtMesh, brickMesh, airDomeApron())
+  g.group.add(streetMesh, plazaMesh, northBankWalk, courtMesh, brickMesh, c10Apron, airDomeApron())
   return [...streets, ...plazaPads, ...northBankClear, ...coralClear, ...courtAsphalt, ...brickPads]
 }
 
@@ -1340,6 +1354,7 @@ function plantingClearance(pavingAreas:Rect[]):PlantingClearance {
       : wings(b).map(w => bounds(b.x + w.x, b.z + w.z, w.w, w.d, 3.0))
   )
   const protectedAreas:Rect[] = [
+    bounds(-9.825, 242.25, 16.95, 15, 2.5),
     ...wingRects, ...sportsBounds, ...pavingAreas, bayBounds,
     bounds(gymAnnex.x, gymAnnex.z, gymAnnex.w, gymAnnex.d, 3.5),
     bounds(-301.4, 144.5, 19, 99), bounds(-46, 43, 17, 15),

@@ -654,9 +654,9 @@
       "name": "第一食堂",
       "category": "canteen_landmark",
       "center": {
-        "east_m": 24.3,
+        "east_m": 25.65,
         "north_m": -221.4,
-        "threejs_x": 24.3,
+        "threejs_x": 25.65,
         "threejs_z": 221.4,
         "map_px": [
           654,
@@ -664,13 +664,13 @@
         ]
       },
       "footprint_m": {
-        "width_ew": 51.3,
+        "width_ew": 54.0,
         "depth_ns": 56.7
       },
       "floors": "3层",
       "height_m_est": 13.5,
       "height_confidence": "二轮轮廓及实拍审计，高度估算",
-      "facade_notes": "东侧沿河斜切梯形，西侧玻璃外廊、外梯和九扇窄窗。屋顶东光伏、西排风设备。",
+      "facade_notes": "三层呈L形退台，东侧为滨河木露台。南立面悬挑竖向遮阳格栅，西南两层附楼内嵌齐墙直梯，东南角二层直通天桥。",
       "reference_images": [
         "ref1_campus_map_2025.png",
         "ref2_orienteering_map_native.jpeg"
