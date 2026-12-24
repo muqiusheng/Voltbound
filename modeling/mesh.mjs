@@ -21,8 +21,9 @@ try {
 const signs = new Map()
 export function prepareSigns(labels) {
   const defs = Object.entries(labels).map(([key,label]) => {
+    if(key==='C10') return {label,vertical:true,family:'STXingkai',bold:false,stroke:3,w:192,h:label.length*172}
     const brush = ['gate','motto','crown'].includes(key)
-    return {label, family:brush?'STXingkai':'Microsoft YaHei', w:label.length*172,
+    return {label, family:brush?'STXingkai':'Microsoft YaHei', w:label.length*172, h:192,
       bold:!brush, stroke:brush?4:0}
   })
   const data = Buffer.from(JSON.stringify(defs)).toString('base64')

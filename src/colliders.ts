@@ -63,13 +63,17 @@ for (const b of buildings) {
       break
     case 'C10':
       for(let i=0;i<20;i++) {
-        const cut=16*(i+.5)/20
-        local(-cut/2,d*((i+.5)/20-.5),w-cut,d/20)
+        const cut=16.7*(i+.5)/20
+        local(-cut/2,d*((i+.5)/20-.5),w-cut,d/20,8.4,0)
       }
-      local(-w/2-2,18,4,18,8.4)
-      local(-w/2-1.6,0,3.2,42,8.4,4)
-      local(-w/2-2,-19,3,12,4.2)
-      local(-w/2+6,d/2+2,12,4,4.2)
+      local(-10.1,0,33.8,56.7,13.85,8.4)
+      for(let i=0;i<6;i++) {
+        const offset=16*(i+.5)/6
+        const east=w/2-16.7*offset/d
+        local((6.8+east)/2,offset-d/2,east-6.8,16/6,13.85,8.4)
+      }
+      local(-35.475,20.85,16.95,15,8.6,0)
+      local(-25.6,-17.8,2.8,11.5,4.2,0)
       break
     case 'B4':
       // Three interlocking terracotta-red sculptural volumes (North sloped bar, Central-South theatre, SW 2F annex).

@@ -1,6 +1,6 @@
 {
   "init": {
-    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "methods": [
       "waitUntilReady",
       "setFixedCamera",
@@ -21,10 +21,10 @@
     ],
     "perf": {
       "drawCalls": 74,
-      "triangles": 656044,
-      "fps": 11.719594323523543,
-      "lastFrameMs": 6.099999999999909,
-      "avgFrameMs": 85.32718560000002
+      "triangles": 654912,
+      "fps": 0,
+      "lastFrameMs": 0,
+      "avgFrameMs": 0
     },
     "browser": "Microsoft Edge 159.0.4402.78",
     "resolution": "1920x1080"
@@ -50,18 +50,18 @@
     "rushElapsed": 64.3
   },
   "performance": {
-    "durationSec": 12,
-    "samples": 481,
-    "pctUnder33_3ms": 77.96,
-    "avgMs": 24.96,
-    "p95Ms": 46.6,
-    "maxMs": 200.3,
+    "durationSec": 10,
+    "samples": 1794,
+    "pctUnder33_3ms": 100,
+    "avgMs": 5.58,
+    "p95Ms": 6,
+    "maxMs": 31.1,
     "renderer": {
       "drawCalls": 15,
-      "triangles": 335626,
-      "fps": 63.88065476834222,
-      "lastFrameMs": 12,
-      "avgFrameMs": 15.654191454774772
+      "triangles": 335454,
+      "fps": 180.2157466108642,
+      "lastFrameMs": 5.399999999999636,
+      "avgFrameMs": 5.54890468122787
     }
   },
   "console_errors": [],
