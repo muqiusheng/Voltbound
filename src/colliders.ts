@@ -1,6 +1,6 @@
-import { wings, collegeLink } from './footprints.ts'
-import { buildings, pools, bridges, deckHeight, riverX, halfRiver, supports, fence, towers,
-  courtFences, gymAnnex, overpass, upperWalk, bridgePiers, bridgeStairs, flight } from './layout.ts'
+import { wings } from './footprints.ts'
+import { buildings, pools, bridges, deckHeight, riverX, halfRiver, supports, fence, perimeterOpenings,
+  fenceSegments, towers, courtFences, gymAnnex, overpass, upperWalk, bridgePiers, bridgeStairs, flight } from './layout.ts'
 
 export type Collider = {id:string,x:number,z:number,w:number,d:number,h:number,base:number}
 export const solids: Collider[]=[]
@@ -21,25 +21,31 @@ for (const b of buildings) {
       }
       break
     case 'G1':
+      // Central granite sign wall & floral island + straight 90m x 10m 2F stone colonnades (x=328..418).
       local(3,0,13,11,3)
       for(const s of towers) {
-        local(-5.25,s*19,w+10.5,5,h,7.35)
-        for(const t of towers) for(let j=-3;j<=6;j++) local(-12.25+3.5*j,s*19+t*1.65,1.05,1.28,7.35)
-        local(11.65,s*19,3.7,5,7.35)
-        local(7.68,s*15.1,3.04,2.47,3)
+        const cz=s*21.5
+        local(-43,cz,90,10,8.5,7.35)
+        for(const t of towers) for(let i=0;i<14;i++) local(-86+i*6.5,cz+t*4.1,1.15,1.15,7.35)
+        local(2,cz,3.8,10,7.35)
+        local(7.68,s*14.8,3.04,2.47,3)
         local(2.06,s*7.6,.45,4,1.5)
       }
-      add('motto',387,z,4,11,3)
+      // Motto stone relocated to east ceremonial plaza head west of East Ring Road.
+      add('motto',292,-6,4.5,11,3.2)
       break
     case 'G2':
       for(const s of towers) local(s*7,0,1.2,1.2,4)
       local(0,0,13,.25,2.35)
       local(10,0,3.6,4,3.1)
-      local(-10,0,3.8,.2,1.05)
+      local(-4,-1.6,3.6,.24,1.05)
       break
     case 'G3':
-      local(-8,0,5.5,5,3.6)
-      local(6,0,9,.45,1.5)
+      // East-side guardhouse (平安屋), booth/turnstile, retractable gate, west brick pier.
+      local(9.5,-2.2,6,5,3.6)
+      local(6.1,-0.5,1.6,2.2,2.4)
+      local(-6.5,0,1,1,2.5)
+      local(-.3,0,10.8,.45,1.55)
       break
     case 'D3':
       local(-w/2-7,0,12,92)
@@ -65,27 +71,16 @@ for (const b of buildings) {
       local(-w/2-2,-19,3,12,4.2)
       local(-w/2+6,d/2+2,12,4,4.2)
       break
-    case 'B4': {
-      const edge=[[-24.3,-11,19],[-19,-19,23.5],[-18,-19.35,24.3],[-4,-24.3,24.3],[17,-19.24,24.3],[18,-19,23.57],[24.3,-6,19]]
-      for(let i=1;i<edge.length;i++) {
-        const [a,l,r]=edge[i-1], [t,L,R]=edge[i]
-        const n=Math.ceil((t-a)/1.5)
-        for(let j=0;j<n;j++) {
-          const u=(j+.5)/n,left=l+(L-l)*u,right=r+(R-r)*u
-          local((left+right)/2,a+(t-a)*u,right-left,(t-a)/n)
-        }
-      }
+    case 'B4':
+      // Three interlocking terracotta-red sculptural volumes (North sloped bar, Central-South theatre, SW 2F annex).
+      local(0,-13.5,46,19,17)
+      local(9,8.5,28,25,17.5)
+      local(-13.5,13,17,16,9)
       break
-    }
     default:
       for(const p of wings(b)) local(p.x,p.z,p.w,p.d,p.h)
       if(id==='A2'||id==='A3') local((id==='A2'?1:-1)*(w/2-4),d/2-5,8,10,20.5)
-      if(id==='B1'||id==='B2') {
-        const {columns,beams}=collegeLink(b)
-        for(const p of columns) local(p.x,p.z,1,1.25,7.35)
-        for(const p of beams) local(p.x,p.z,p.w,p.d,8.5,7.35)
-      }
-      if(id==='A8') local(0,0,14,14,4.3)
+      if(id==='A8') local(0,6.5,19,20,8.6)
       if(id==='A6') for(const i of [-2,-1,1,2]) for(const r of [1,4]) local(w/2-r,i*5,.7,.7,4.6)
       if(id==='C1') for(const i of [-9,-6,6,9]) local(-w/2-3,i,.45,.45,2.8)
   }
@@ -109,10 +104,14 @@ for (const z of [82,105]) add('skywalk',-13.5,z,29.8,12,8.2,4.6)
 add('canopy',-13.5,128,34,16,5.9,4.7)
 for(const b of bridges) for(const s of towers)
   add(b.id,(b.west+b.east)/2,b.z+s*b.width/2,b.east-b.west,.22,4)
-for(const s of towers) {
-  add('fence',s*fence.x,0,1,2*fence.z,4)
-  add('fence',0,s*fence.z,2*fence.x,1,4)
-}
+for(const [a,b] of fenceSegments(fence.west,fence.east,perimeterOpenings.south))
+  add('fence',(a+b)/2,fence.z,b-a,.6,2.5)
+for(const [a,b] of fenceSegments(fence.west,fence.east,perimeterOpenings.north))
+  add('fence',(a+b)/2,-fence.z,b-a,.6,2.5)
+for(const [a,b] of fenceSegments(-fence.z,fence.z,perimeterOpenings.east))
+  add('fence',fence.east,(a+b)/2,.6,b-a,2.5)
+for(const [a,b] of fenceSegments(-fence.z,fence.z,perimeterOpenings.west))
+  add('fence',fence.west,(a+b)/2,.6,b-a,2.5)
 
 export function floorAt(x:number,z:number) {
   for(const b of bridges) if(Math.abs(z-b.z)<b.width/2 && (b===overpass || (x>=b.west && x<=b.east)))
@@ -120,7 +119,7 @@ export function floorAt(x:number,z:number) {
   return 0
 }
 export function blocked(x:number,z:number,y:number,radius=.31,body=1.75) {
-  if(Math.abs(x)>=fence.x || Math.abs(z)>=fence.z) return true
+  if(x<=fence.west || x>=fence.east || Math.abs(z)>=fence.z) return true
   if(Math.abs(x-riverX(z))<halfRiver+radius &&
     !bridges.some(b=>Math.abs(z-b.z)<b.width/2-radius && x>=b.west && x<=b.east)) return true
   return solids.some(c=>Math.abs(x-c.x)<c.w/2+radius && Math.abs(z-c.z)<c.d/2+radius &&

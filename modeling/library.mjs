@@ -99,6 +99,7 @@ export function library(m,{w,d}) {
     f.box(0,36.4,1.49,26.94,3.6,1.95,'#7193aa','glass')
     for(let i=-12;i<=12;i++) f.box(i*1.05,36.4,1.4,.07,3.59,.13,'#394c58')
     f.box(0,39.83,1.28,27,.17,.46,'#bbbdaf')
+    f.box(0,39.86,1.48,25.6,2.85,.18,'#2E3A46')
     f.sign('seal',-9.9,39.95,1.22,2.64,2.64,'#F5FAFF')
     f.sign('crown',1.68,40.15,1.22,18.8,2.24,'#F5FAFF')
     const side=m.facade(s===1?0:Math.PI,0,s*27)

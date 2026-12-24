@@ -16,11 +16,11 @@ type XYZ = [number,number,number]
 const params=new URLSearchParams(location.search)
 const el=(id:string)=>document.getElementById(id)!
 const canvas=el('scene') as HTMLCanvasElement
-const renderer=new T.WebGLRenderer({canvas,antialias:true})
+const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
 renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=.95
 const scene=new T.Scene()
-const camera=new T.PerspectiveCamera(64,1,.08,2600)
+const camera=new T.PerspectiveCamera(64,1,.35,2600)
 const player=new Player()
 const fly=new Fly()
 const entryOffset=new T.Vector3()
@@ -266,12 +266,12 @@ function syncCamera(dt=0) {
 
 const targets:Record<string,XYZ>={
   CAM_P01:[-97.2,3,140],CAM_P04:[0,9,95],CAM_P06:[-45,4,97.2],
-  CAM_A0_EAST:[0,18,0],CAM_G1_EAST:[425,4,-5],CAM_OVERVIEW:[0,0,0]
+  CAM_A0_EAST:[0,18,0],CAM_G1_EAST:[416,4,-8.1],CAM_OVERVIEW:[0,0,0]
 }
 const presets:Record<string,[XYZ,XYZ]>={
   all:[[290,730,587],[0,0,0]],route:[[-26,133,270],[-56,0,157]],
-  a0:[[152,78,58],[0,15,0]],g1:[[510,54,37],[421,3,-8.1]],
-  bridge:[[106,33,306],[55,4,260]],sports:[[-610,400,109],[-250,0,39]]
+  a0:[[152,78,58],[0,15,0]],g1:[[496,54,34],[412,3,-8.1]],
+  bridge:[[68,22,312],[66,4,260]],sports:[[-560,360,80],[-250,0,-20]]
 }
 function clearInput() {
   keys.clear()

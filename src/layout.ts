@@ -42,12 +42,13 @@ export function riverX(z:number) {
   }
   return Infinity
 }
-export const bay = {west:40,east:136,halfDepth:13}
+// Freed A0 east plaza (x=41.5..54) and dry east waterfront terrace (x=122..162) for CAM_A0_EAST.
+export const bay = {west:54,east:122,halfDepth:13}
 export const pools = [[bay.west,riverX(0)],[riverX(0),bay.east]].map(([a,b])=>
   ({x:(a+b)/2,z:0,w:b-a,d:2*bay.halfDepth}))
-export const overpass = {id:'BR_OVERPASS',x:73.5,z:260,west:42,east:105,width:7,arch:false}
-export const upperWalk = {z:overpass.z+2.5,y:4.65,width:4.2,west:38,east:104,arm:35.8,ramp:3}
-export const bridgePiers = [38,54,67,80,93,104].map(x=>({x,z:upperWalk.z}))
+export const overpass = {id:'BR_OVERPASS',x:71,z:260,west:44,east:98,width:7,arch:false}
+export const upperWalk = {z:overpass.z+2.5,y:4.65,width:4.2,west:38,east:97,arm:35.8,ramp:3}
+export const bridgePiers = [38,54,67,80,91,97].map(x=>({x,z:upperWalk.z}))
 bridgePiers.push({x:upperWalk.arm,z:251.5},{x:upperWalk.east,z:257})
 export const bridgeStairs = [
   {x:upperWalk.west,z:upperWalk.z+upperWalk.width/2,dir:1},
@@ -57,27 +58,47 @@ export const flight = {run:4.5,landing:1.8,width:3.8,steps:14}
 export const bridges = water.bridges.map(b=>{
   const x=b.center.threejs_x,z=b.center.threejs_z
   const arch=b.id==='BR_ARCH'
-  const span=b.id==='BR_S'?70:b.id==='BR_MID_N'?60:52
-  // The west landing of the footbridge must clear A3's east wall at x=66.2.
-  return {id:b.id,x,z,west:arch?67:x-span/2,east:arch?106:x+span/2,
-    width:arch?6:b.id==='BR_MID_N'?20:13,arch}
+  if(b.id==='BR_N') return {id:b.id,x,z,west:111,east:153,width:13,arch:false}
+  if(b.id==='BR_MID_N') return {id:b.id,x,z,west:81,east:125,width:15,arch:false}
+  if(b.id==='BR_S') return {id:b.id,x,z,west:50,east:88,width:12,arch:false}
+  // The west landing of the footbridge clears A3's east wall at x=66.2.
+  return {id:b.id,x,z,west:67,east:106,width:6,arch}
 }).concat(overpass)
 export type Bridge = typeof bridges[number]
 export function deckHeight(b:Bridge,x:number) {
   if(b.id===overpass.id) return .45*Math.max(0,1-Math.max(0,b.west-x,x-b.east)/upperWalk.ramp)
-  // Leave headroom above the water for the three spans, with level road ends.
-  if(b.id==='BR_S') return .09+Math.min(1,(x-b.west)/10,(b.east-x)/10)*1.15
-  const u=(x-b.west)/(b.east-b.west)
-  return .09+(b.arch?8*u*(1-u):0)
+  // Flat 3-span beam bridge rising smoothly from street grade (0.03m) to 0.55m over sunken river (-0.85m).
+  if(b.id==='BR_S') return .03+Math.min(1,Math.max(0,x-b.west)/6,Math.max(0,b.east-x)/6)*.52
+  const u=Math.min(1,Math.max(0,(x-b.west)/(b.east-b.west)))
+  if(b.arch) return .08+8*u*(1-u)
+  return .03+Math.sin(Math.PI*u)*.24
 }
 export const supports = [-26,-1].flatMap(x=>[122,134].map(z=>({x,z})))
 export const towers = [-1,1]
-export const fence = {x:468,z:348}
-export const gymAnnex = {x:-223,z:287,w:12,d:34,h:4.6}
+export const fence = {west:-460,east:458,x:460,z:340.5}
+export type Span = readonly [start:number,end:number]
+export const perimeterOpenings:Record<'south'|'north'|'east'|'west',readonly Span[]> = {
+  south:[[-199.5,-187.5],[19,54],[306.5,321.5]],
+  north:[[-200,-187],[164,200],[274,286],[308,320]],
+  east:[[-35,18]],
+  west:[]
+}
+export function fenceSegments(min:number,max:number,gaps:readonly Span[]):[number,number][] {
+  const sorted=[...gaps].sort((a,b)=>a[0]-b[0])
+  const out:[number,number][]=[]
+  let cur=min
+  for(const [a,b] of sorted) {
+    if(a>cur) out.push([cur,Math.min(a,max)])
+    cur=Math.max(cur,b)
+  }
+  if(cur<max) out.push([cur,max])
+  return out
+}
+export const gymAnnex = {x:-207.5,z:276,w:13,d:30,h:4.6}
 export const sports = [
   {id:'D3',x:-248.4,z:144.5,w:92,d:181},
-  {id:'BASKETBALL',x:-246,z:12,w:80,d:40},
-  {id:'TENNIS',x:-233,z:-212,w:70,d:40}
+  {id:'BASKETBALL',x:-250,z:-14,w:84,d:80},
+  {id:'TENNIS',x:-245,z:-222,w:52,d:50}
 ]
 // Fence runs share their endpoints with collision. East and south gates stay open.
 export const courtFences = sports.flatMap(({id,x,z,w,d})=>{
