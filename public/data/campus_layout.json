@@ -1218,69 +1218,69 @@
   "water_and_roads": {
     "donglian_river_centerline": [
       {
-        "east_m": 178.2,
+        "east_m": 232.4,
         "north_m": 326.7,
-        "threejs_x": 178.2,
+        "threejs_x": 232.4,
         "threejs_z": -326.7,
         "map_px": [
-          768,
+          808,
           130
         ]
       },
       {
-        "east_m": 118.8,
+        "east_m": 176.6,
         "north_m": 137.7,
-        "threejs_x": 118.8,
+        "threejs_x": 176.6,
         "threejs_z": -137.7,
         "map_px": [
-          724,
+          767,
           270
         ]
       },
       {
-        "east_m": 81,
+        "east_m": 136.0,
         "north_m": 0,
-        "threejs_x": 81,
+        "threejs_x": 136.0,
         "threejs_z": 0,
         "map_px": [
-          696,
+          737,
           372
         ]
       },
       {
-        "east_m": 37.8,
+        "east_m": 83.8,
         "north_m": -176.9,
-        "threejs_x": 37.8,
+        "threejs_x": 83.8,
         "threejs_z": 176.9,
         "map_px": [
-          664,
+          698,
           503
         ]
       },
       {
-        "east_m": 0,
+        "east_m": 39.2,
         "north_m": -328.1,
-        "threejs_x": 0,
+        "threejs_x": 39.2,
         "threejs_z": 328.1,
         "map_px": [
-          636,
+          665,
           615
         ]
       }
     ],
-    "donglian_river_width_m_est": 26,
+    "donglian_river_width_m_est": 24,
     "central_mirror_pool": {
       "center": {
-        "east_m": 88,
+        "east_m": 119,
         "north_m": 0,
-        "threejs_x": 88,
+        "threejs_x": 119,
         "threejs_z": 0,
         "map_px": [
           692,
           372
         ]
       },
-      "width_ew_m": 68,
+      "width_ew_m": 114,
       "depth_ns_m": 26,
       "note": "【航拍核实】中轴冬涟河东西两岸对称切出两座矩形镜面/睡莲荷花水池（夏秋季长满荷叶），四周浅灰石驳岸+黑柱铁链护栏+两岸亮蓝色塑胶滨河步道（v1@00:05.0, v2@00:08.0）。"
     },
@@ -1290,9 +1290,9 @@
         "name": "校园北端尚电环路（北）跨河车行平桥",
         "type": "flat_car_bridge",
         "center": {
-          "east_m": 132,
+          "east_m": 188.6,
           "north_m": 178.2,
-          "threejs_x": 132,
+          "threejs_x": 188.6,
           "threejs_z": -178.2,
           "map_px": [
             732,
@@ -1305,9 +1305,9 @@
         "name": "中轴北侧宽阔双向车行/步行平桥（白石栏杆，接A8东侧）",
         "type": "flat_car_bridge",
         "center": {
-          "east_m": 103,
+          "east_m": 150.3,
           "north_m": 48.6,
-          "threejs_x": 103,
+          "threejs_x": 150.3,
           "threejs_z": -48.6,
           "map_px": [
             708,
@@ -1320,10 +1320,10 @@
         "name": "中轴南侧白色单孔弧形人行拱桥（连接A3东侧与B4活动中心西侧，夜景带暖金轮廓灯）",
         "type": "white_single_arch_pedestrian_bridge",
         "center": {
-          "east_m": 86.5,
-          "north_m": -108,
-          "threejs_x": 86.5,
-          "threejs_z": 108,
+          "east_m": 109.5,
+          "north_m": -90.0,
+          "threejs_x": 109.5,
+          "threejs_z": 90.0,
           "map_px": [
             692,
             452
@@ -1335,9 +1335,9 @@
         "name": "尚电环路（南）跨冬涟河双向车行平直桥（白石护栏，非拱桥；C10东北侧）",
         "type": "flat_2lane_car_bridge",
         "center": {
-          "east_m": 69,
+          "east_m": 83.8,
           "north_m": -176.9,
-          "threejs_x": 69,
+          "threejs_x": 83.8,
           "threejs_z": 176.9,
           "map_px": [
             672,
@@ -1447,9 +1447,9 @@
       "cam_id": "CAM_A0_EAST",
       "name": "图文中心 A0 样板标准视角（水池东岸平视正西）",
       "pos": {
-        "east_m": 129.6,
+        "east_m": 183,
         "north_m": 0,
-        "threejs_x": 129.6,
+        "threejs_x": 183,
         "threejs_z": 0,
         "map_px": [
           732,

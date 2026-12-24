@@ -1,5 +1,5 @@
 import { wings } from './footprints.ts'
-import { buildings, pools, bridges, deckHeight, riverX, halfRiver, supports, fence, perimeterOpenings,
+import { buildings, pools, bridges, deckHeight, riverX, halfRiver, supports, courtyardPiers, fence, perimeterOpenings,
   fenceSegments, towers, courtFences, gymAnnex, overpass, upperWalk, bridgePiers, bridgeStairs, flight } from './layout.ts'
 
 export type Collider = {id:string,x:number,z:number,w:number,d:number,h:number,base:number}
@@ -99,9 +99,17 @@ add('overpassDeck',(arm+east)/2,upperWalk.z,east-arm+width,width,y,y-.56)
 add('overpassArm',arm,254.7,width,11.4,y,y-.56)
 add('overpassArm',east,258.2,width,4.4,y,y-.56)
 add('relief',-46,41,10,.6,2.6)
-for (const {x,z} of supports) add('column',x,z,1.15,1.15,5)
-for (const z of [82,105]) add('skywalk',-13.5,z,29.8,12,8.2,4.6)
-add('canopy',-13.5,128,34,16,5.9,4.7)
+for (const {x,z} of supports) add('column',x,z,1.15,1.15,4.4)
+for (const {x,z} of courtyardPiers) add('courtColumn',x,z,.7,.7,4.4)
+// North 2F open-air glass skybridge (z=76.7, locked between A2/A3 north wings)
+add('skywalk',-13.5,76.7,30.2,5.4,6.0,4.0)
+// South inner 2F enclosed glass skybridge (z=118.5, locked between A2/A3 5F corner towers)
+add('skywalk',-13.5,118.5,30.2,8.0,8.5,4.8)
+// Flanking 1F N-S courtyard colonnade roofs (open underneath at grade)
+add('courtCanopy',-30.9,97.2,5.0,27.5,5.0,4.3)
+add('courtCanopy',3.9,97.2,5.0,27.5,5.0,4.3)
+// Wide 72m south covered arcade roof (open underneath at grade)
+add('canopy',-13.5,127.5,72.0,10.0,6.5,4.3)
 for(const b of bridges) for(const s of towers)
   add(b.id,(b.west+b.east)/2,b.z+s*b.width/2,b.east-b.west,.22,4)
 for(const [a,b] of fenceSegments(fence.west,fence.east,perimeterOpenings.south))
