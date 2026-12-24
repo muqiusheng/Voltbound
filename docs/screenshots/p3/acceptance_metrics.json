@@ -20,11 +20,11 @@
       "getRushState"
     ],
     "perf": {
-      "drawCalls": 72,
-      "triangles": 661102,
-      "fps": 16.369994259460935,
-      "lastFrameMs": 6.199999999999818,
-      "avgFrameMs": 61.087376339307895
+      "drawCalls": 74,
+      "triangles": 656044,
+      "fps": 11.719594323523543,
+      "lastFrameMs": 6.099999999999909,
+      "avgFrameMs": 85.32718560000002
     },
     "browser": "Microsoft Edge 159.0.4402.78",
     "resolution": "1920x1080"
@@ -43,23 +43,25 @@
       "ok": true
     },
     "brsCrossOk": true,
+    "archCrossOk": true,
+    "midnCrossOk": true,
     "overpassCrossOk": true,
     "rushWon": true,
     "rushElapsed": 64.3
   },
   "performance": {
-    "durationSec": 15,
-    "samples": 682,
-    "pctUnder33_3ms": 80.35,
-    "avgMs": 22.01,
-    "p95Ms": 37.1,
-    "maxMs": 188.2,
+    "durationSec": 12,
+    "samples": 481,
+    "pctUnder33_3ms": 77.96,
+    "avgMs": 24.96,
+    "p95Ms": 46.6,
+    "maxMs": 200.3,
     "renderer": {
       "drawCalls": 15,
-      "triangles": 341272,
-      "fps": 73.22084442417602,
-      "lastFrameMs": 12.200000000000728,
-      "avgFrameMs": 13.657313130764994
+      "triangles": 335626,
+      "fps": 63.88065476834222,
+      "lastFrameMs": 12,
+      "avgFrameMs": 15.654191454774772
     }
   },
   "console_errors": [],

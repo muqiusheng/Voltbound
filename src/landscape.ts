@@ -703,16 +703,12 @@ function pavingDetails(g:Batch, p:Batch, lights:Batch) {
   }
 
   // 2. A0 granite plaza dark rhythm bands (every 4.2m, v2_t035 / u_34) & stepped east shrub terraces.
-  for (let z = -34; z <= 34; z += 4.2) g.box(45.5, .086, z, 16.5, .006, 1.1, '#888681')
+  for (let z = -34; z <= 34; z += 4.2) g.box(49, .086, z, 24, .006, 1.1, '#888681')
   for (let x = -34; x <= 34; x += 4.2) for (const s of sides) g.box(x, .086, s * 37.5, 1.1, .006, 8.5, '#888681')
   for (const s of sides) for (let k = 0; k < 3; k++) {
-    const bx = 47.5 + k * 2.1, bz = s * 19
+    const bx = 53.5 + k * 2.3, bz = s * 19
     p.box(bx, .22 + k * .06, bz, 1.5, .28 + k * .12, 9.6, '#A6A29A')
     p.box(bx, .44 + k * .08, bz, 1.25, .36, 9.1, k % 2 ? '#426636' : '#537741')
-  }
-  // Mirror pool north/south terrace steps strictly on dry banks (west x=60, east x=117; clear of water & blue path!).
-  for (const s of sides) for (const x of [60, 117]) {
-    g.box(x, .084, s * 19.5, 3.2, .012, 9, plazaColor)
   }
 
   // 3. A6 forecourt alternating 2m wide granite stripes (u_32).
@@ -732,8 +728,8 @@ function pavingDetails(g:Batch, p:Batch, lights:Batch) {
   p.disk(292, .38, -6, 12.6, .16, 12.6, '#507A3D')
   p.disk(292, .44, -6, 9.4, .12, 9.4, '#8A2F3A')
   for (const [cx, cz, w, d, yaw] of [
-    [176, -3, 21, 16, .18], [204, 1, 22, 15, -.16],
-    [232, -3, 21, 16, .16], [260, 1, 20, 15, -.18]
+    [196, -3, 18, 15, .18], [220, 1, 18, 15, -.16],
+    [244, -3, 18, 15, .16], [268, 1, 18, 15, -.18]
   ] as const) {
     p.box(cx, .15, cz, w, .14, d, '#B8B4AC', yaw)
     p.box(cx, .23, cz, w - .7, .06, d - .7, '#6B8E42', yaw)
@@ -752,22 +748,58 @@ function pavingDetails(g:Batch, p:Batch, lights:Batch) {
     g.box(160.5, .09, 58 + s * 20.8, 3.04, .004, .08, '#DCDFD8')
   }
   g.box(106.7, .086, -91.5, 36, .006, 2.5, '#A65246')
-  // A8 east riverside low planter wall (u_28) strictly west of river bank.
-  for (let z = -136; z <= -94; z += 6) {
-    const wx = riverX(z) - halfRiver - 5.2
-    p.box(wx, .44, z, .75, .74, 5.8, '#C5BCAC')
-    p.box(wx, .83, z, .92, .08, 5.9, '#D6D2C9')
-  }
+  // A8 east riverside continuous angled low planter wall (u_28) aligned smoothly to the diagonal river bank.
+  const a8x0 = riverX(-138) - halfRiver - 5.2, a8x1 = riverX(-92) - halfRiver - 5.2
+  p.line(a8x0, -138, a8x1, -92, .44, .75, .74, '#C5BCAC')
+  p.line(a8x0, -138, a8x1, -92, .83, .92, .08, '#D6D2C9')
 
-  // 7. Curved coral-terracotta park paths (#C46960) connected cleanly at both ends to paved plazas/sidewalks!
-  function parkPath(pts:readonly [number, number][]) {
-    for (let i = 1; i < pts.length; i++) {
-      const [x1, z1] = pts[i - 1], [x2, z2] = pts[i]
-      g.line(x1, z1, x2, z2, .084, 2.8, .012, '#C46960')
+  // 7. Smooth mitered coral-terracotta park ribbons (#C46960, zero V-notches, flush endpoints, non-overlapping!).
+  const coralVerts:number[] = []
+  function parkRibbon(pts:readonly [number, number][], width = 2.8, closed = false) {
+    const n = pts.length, hw = width / 2, y = .084
+    const lefts:[number, number][] = [], rights:[number, number][] = []
+    for (let i = 0; i < n; i++) {
+      const [px, pz] = pts[i]
+      let nx = 0, nz = 0
+      if (!closed && i === 0) {
+        const dx = pts[1][0] - px, dz = pts[1][1] - pz, l = Math.hypot(dx, dz) || 1
+        nx = dz / l; nz = -dx / l
+      } else if (!closed && i === n - 1) {
+        const dx = px - pts[n - 2][0], dz = pz - pts[n - 2][1], l = Math.hypot(dx, dz) || 1
+        nx = dz / l; nz = -dx / l
+      } else {
+        const [ax, az] = pts[(i - 1 + n) % n], [bx, bz] = pts[(i + 1) % n]
+        const d0x = px - ax, d0z = pz - az, l0 = Math.hypot(d0x, d0z) || 1
+        const d1x = bx - px, d1z = bz - pz, l1 = Math.hypot(d1x, d1z) || 1
+        const n0x = d0z / l0, n0z = -d0x / l0, n1x = d1z / l1, n1z = -d1x / l1
+        const mx = n0x + n1x, mz = n0z + n1z, ml = Math.hypot(mx, mz) || 1
+        const ux = mx / ml, uz = mz / ml
+        const scale = 1 / Math.max(.55, ux * n0x + uz * n0z)
+        nx = ux * scale; nz = uz * scale
+      }
+      lefts.push([px + nx * hw, pz + nz * hw])
+      rights.push([px - nx * hw, pz - nz * hw])
+    }
+    const segs = closed ? n : n - 1
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % n
+      const [l0x, l0z] = lefts[i], [r0x, r0z] = rights[i]
+      const [l1x, l1z] = lefts[j], [r1x, r1z] = rights[j]
+      coralVerts.push(l0x, y, l0z, r0x, y, r0z, l1x, y, l1z, r0x, y, r0z, r1x, y, r1z, l1x, y, l1z)
     }
   }
-  parkPath([[106, 109], [134, 134], [168, 148], [212, 146], [254, 152], [294, 142], [309, 132]])
-  parkPath([[156, -24], [186, -74], [224, -104], [268, -124], [309, -148]])
+  // SE riverside pocket walk: flush from BR_ARCH east approach (z=93.0) to Shangdian South Ring sidewalk (z=169.8).
+  parkRibbon([[134, 93], [143, 110], [146, 130], [139, 150], [128, 169.8]])
+  // NE corner smooth 28-segment elliptical park loop (rx=26, rz=16) + flush west & east connectors!
+  const neLoop:[number, number][] = []
+  for (let i = 0; i < 28; i++) {
+    const a = tau * i / 28
+    neLoop.push([272 + 26 * Math.cos(a), -148 + 16 * Math.sin(a)])
+  }
+  parkRibbon(neLoop, 2.8, true)
+  parkRibbon([[210.0, -148], [244.6, -148]], 2.8, false)  // Flush to NE diagonal granite walk east edge (210.0)
+  parkRibbon([[299.4, -148], [306.9, -148]], 2.8, false)  // Flush to East Ring west sidewalk edge (306.9)
+  g.group.add(groundMesh(coralVerts, groundMat({ color: '#C46960', roughness: .92, envMapIntensity: .14 }, 0)))
 
   // 8. B1/B2 inner fire-lane yellow grids & north/south parking bay lines (sup3 / u_24).
   for (const cz of [-68, 52]) {
@@ -806,7 +838,7 @@ function cycleParking(p:Batch, rings:Batch) {
   }
   // Every shared-bike row strictly parked on paved hardscape (ZERO bikes on grass!).
   for (const [x, z, count] of [
-    [-27, 132, 11],       // A2 southeast paved plaza
+    [-46, 134, 10],       // A2 south arcade paved apron (clear of columns & central portal)
     [12, 252.5, 14],      // C10 south paved shelter bay
     [-258, 251, 11],      // D2 unified granite square
     [303, 333, 7]         // G2 gate paved apron
@@ -915,10 +947,10 @@ function plaza(p:Batch, lights:Batch, cx:number, flowers:boolean) {
 
 function eastPlaza(g:Batch, p:Batch) {
   const goldLamp = '#be8c3e'
+  for (const z of [-21, -15, 9, 15]) g.box(238, .086, z, 114, .005, .36, '#8F918C')
   for (const s of sides) {
-    for (const offset of [15, 22]) g.box(142, .086, s * offset, 38, .005, .36, '#8F918C')
-    for (const x of [44, 127]) {
-      const z = s * 17.5
+    for (const x of [50, 182]) {
+      const z = s * 16.5
       p.disk(x, .40, z, .84, .64, .84, goldLamp)
       p.disk(x, 5.68, z, .23, 11, .23, goldLamp)
       p.disk(x, 8.38, z, .44, .44, .44, goldLamp)
@@ -1079,7 +1111,7 @@ function pavingNetwork(g:Batch, p:Batch) {
   ew(gateZ, right, 464, 33, '', 'gate', 3.0)
 
   // 3. Clean branch & service roads (no highway stripes, crisp curbs).
-  ew(-48.6, -104, 148, 8.5, '', 'branch', 2.4) // Stops cleanly at x=148 preserving NE sunny lawn!
+  ew(-48.6, -104, 176, 8.5, '', 'branch', 2.0) // Crosses BR_MID_N and T-junctions cleanly into east N-S granite promenade!
   ns(-352, top, -drive.north_m!, 7.5, '', 'branch', 2.0) // West campus branch serving E3/E2
   ew(-148, right, 404, 6.5, '', 'branch', 2.0)
   ns(404, -230, -148, 6.5, '', 'branch', 2.0)
@@ -1091,7 +1123,7 @@ function pavingNetwork(g:Batch, p:Batch) {
   ew(260, left, 32, 7, '', 'branch', 2.2)
   ns(32, 256.5, 307, 6.5, '', 'branch', 2.0)
   ew(307, left, 32, 6, '', 'branch', 2.0)
-  ew(260, 103, right, 7, '', 'branch', 2.2)
+  ew(260, 87, right, 7, '', 'branch', 2.2)
   ns(103, bottom, 307, 6, '春华路', 'branch', 2.2)
   ew(307, 103, right, 6, '', 'branch', 2.0)
   // D2 east service driveway cleanly terminating at D2 east square edge (u_02).
@@ -1100,18 +1132,23 @@ function pavingNetwork(g:Batch, p:Batch) {
 
   // 4. Granite plazas (plazaMesh, #B4AFA6).
   const plazaAdd = (...rect:Rect) => plazaPads.push(rect)
-  plazaAdd(-45, 54, -42, 42)                              // A0 surround & dry east granite plaza
-  plazaAdd(122, 309, -24, 18)                             // East Ceremonial Promenade Plaza
+  plazaAdd(-45, 62, -42, 42)                              // A0 surround & dry 20.5m east granite plaza
+  plazaAdd(176, 309, -24, 18)                             // East Ceremonial Promenade Plaza (flush with bay.east=176)
+  plazaAdd(176, 184, -55, -18)                            // BR_MID_N east N-S granite promenade T-junction -> East Plaza
   plazaAdd(-24, 0, 30, 176.9)                             // A2-A3 central axis
   plazaAdd(-28.5, 1.5, 60, 142)                           // A2-A3 mid court plaza
+  plazaAdd(-33.8, -28.5, 83.2, 111.2)                     // A2 east 1F courtyard colonnade paving & piers
+  plazaAdd(1.5, 6.8, 83.2, 111.2)                         // A3 west 1F courtyard colonnade paving & piers
+  plazaAdd(-52, 25, 122, 135)                             // Wide 72m south arcade & apron plaza
   plazaAdd(-24, 0, 182, 258)                              // C10 west canteen plaza
   plazaAdd(-102, -92.4, 182, 256)                         // C1-C2 central avenue
   plazaAdd(219, 231, 182, 256)                            // C8-C9 central avenue
   plazaAdd(156, 234, 34, 86)                              // B4 sculpted riverside plaza
   plazaAdd(156, 176, 16, 36)                              // B4 north promenade link
   plazaAdd(212, 234, 34, 110)                             // B4-B3 shared plaza
-  plazaAdd(104, 164, 105, 111)                            // BR_ARCH east landing walk
-  plazaAdd(158, 164, 84, 111)                             // BR_ARCH -> B4 south link
+  plazaAdd(66, 97, 87, 93)                                // A3 -> BR_ARCH west riverside approach walk
+  plazaAdd(122, 164, 87, 93)                              // BR_ARCH east landing walk
+  plazaAdd(158, 164, 82, 93)                              // BR_ARCH -> B4 south link
   plazaAdd(-322, -238, 248, 306)                          // D2 unified square
   plazaAdd(-189, -104, -59, -40)                          // P3_TECH 20m under-bridge forecourt
   plazaAdd(-28, 2, -145, -88)                             // A6 striped forecourt
@@ -1135,7 +1172,7 @@ function pavingNetwork(g:Batch, p:Batch) {
     for (const w of wings(b)) brickPads.push(bounds(b.x + w.x, b.z + w.z, w.w, w.d, 2.6))
   }
   // A8 riverside apron strictly clipped west of river bank!
-  brickAdd(81, 131, -141, -90)
+  brickAdd(81, 146, -141, -90)
   brickPads.push(bounds(gymAnnex.x, gymAnnex.z, gymAnnex.w, gymAnnex.d, 2.4))
   // Courtyard garden cross-walks (preserving lawn quadrants inside each courtyard!).
   brickAdd(-149, -145, 72, 122); brickAdd(-178, -116, 95.5, 98.5) // A1 garden cross
@@ -1151,7 +1188,7 @@ function pavingNetwork(g:Batch, p:Batch) {
   brickAdd(-105.5, -102, 182, 252); brickAdd(-92.4, -88.9, 182, 252)
   // BR_OVERPASS west & east staircase paved landing pads (zero stairs on grass!).
   brickAdd(33, 45, 264, 282)
-  brickAdd(93, 101, 242, 268)
+  brickAdd(81, 100, 242, 268)
   // Sports zone walkways (D3 stand rear, basketball/air-dome/tennis connectors).
   brickAdd(-318, -304, 88, 200)
   brickAdd(-316, -294, 86, 92); brickAdd(-316, -294, 198, 204)
@@ -1165,12 +1202,12 @@ function pavingNetwork(g:Batch, p:Batch) {
   brickAdd(-6, 92, -236, -228); brickAdd(46, 54, -236, -178.2)
   brickAdd(-370, -352, 18, 36); brickAdd(-361, -352, -96, -76)
   brickAdd(axis.east_m! - 4, axis.east_m! + 4, -248, -224)
-  // Smooth brick transition pads where blue promenade meets bridge abutments (no grass gap!).
+  // Flush bridge abutment pads (matched to deck width so no rectangular "brick ears" jut into riverside grass).
   for (const b of bridges) {
     if (b.id === 'BR_OVERPASS') continue
-    const halfW = b.width / 2 + 2.2
-    brickAdd(b.west - 3.5, b.west + .5, b.z - halfW, b.z + halfW)
-    brickAdd(b.east - .5, b.east + 3.5, b.z - halfW, b.z + halfW)
+    const halfW = b.arch ? b.width / 2 + .7 : b.width / 2 - .5
+    brickAdd(b.west - 2.5, b.west + .5, b.z - halfW, b.z + halfW)
+    brickAdd(b.east - .5, b.east + 2.5, b.z - halfW, b.z + halfW)
   }
 
   // 7. Compute clean non-overlapping cuts for roads, markings, curbs, and paving layers.
@@ -1239,10 +1276,26 @@ function pavingNetwork(g:Batch, p:Batch) {
   streetMesh.name = 'streets'
 
   const baseCuts:Rect[] = [...streets, ...sportsBounds, ...riverCuts, ...decks, bayBounds, reliefLawn]
-  const plazaMesh = pavingMesh(plazaPads, .08, groundMat({
+  const plazaMat = groundMat({
     color: plazaColor, map: texture('plazaStone'), roughness: .90, metalness: 0, envMapIntensity: .22
-  }, 1), metres.plazaStone, baseCuts)
+  }, 1)
+  const plazaMesh = pavingMesh(plazaPads, .08, plazaMat, metres.plazaStone, baseCuts)
   plazaMesh.name = 'plazas'
+
+  // Continuous diagonal NE east-bank granite promenade linking BR_MID_N T-junction (z=-55) north to North Ring sidewalk (z=-171.55).
+  const northBankVerts:number[] = [], northBankClear:Rect[] = []
+  const nbOff = 27.8, nbHalfW = 2.5
+  for (let z0 = -171.55; z0 < -55; z0 += 6) {
+    const z1 = Math.min(-55, z0 + 6)
+    const x0 = riverX(z0) + nbOff, x1 = riverX(z1) + nbOff
+    northBankVerts.push(
+      x0 - nbHalfW, .08, z0, x1 - nbHalfW, .08, z1, x0 + nbHalfW, .08, z0,
+      x0 + nbHalfW, .08, z0, x1 - nbHalfW, .08, z1, x1 + nbHalfW, .08, z1
+    )
+    northBankClear.push([Math.min(x0, x1) - nbHalfW - .6, Math.max(x0, x1) + nbHalfW + .6, z0, z1])
+  }
+  const northBankWalk = groundMesh(northBankVerts, plazaMat, metres.plazaStone)
+  northBankWalk.name = 'northEastBankPromenade'
 
   const courtMesh = pavingMesh(courtAsphalt, .08, groundMat({
     color: '#585D63', map: texture('asphalt'), roughness: .93, metalness: 0, envMapIntensity: .14
@@ -1251,11 +1304,16 @@ function pavingNetwork(g:Batch, p:Batch) {
 
   const brickMesh = pavingMesh(brickPads, .08, groundMat({
     color: brickColor, map: texture('brickPaver'), roughness: .94, metalness: 0, envMapIntensity: .16
-  }, 1), metres.brickPaver, [...baseCuts, ...plazaPads, ...courtAsphalt])
+  }, 1), metres.brickPaver, [...baseCuts, ...plazaPads, ...northBankClear, ...courtAsphalt])
   brickMesh.name = 'sidewalks'
 
-  g.group.add(streetMesh, plazaMesh, courtMesh, brickMesh, airDomeApron())
-  return [...streets, ...plazaPads, ...courtAsphalt, ...brickPads]
+  // Keep trees & hedges cleanly off both coral park ribbons too!
+  const coralClear:Rect[] = [
+    [131, 149, 93, 152], [125, 141, 150, 170],
+    [210, 307, -150.5, -145.5], [244, 300, -166, -130]
+  ]
+  g.group.add(streetMesh, plazaMesh, northBankWalk, courtMesh, brickMesh, airDomeApron())
+  return [...streets, ...plazaPads, ...northBankClear, ...coralClear, ...courtAsphalt, ...brickPads]
 }
 
 const evergreen = ['#2D4B2B', '#3D5E35', '#4F713F'] as const
@@ -1316,13 +1374,13 @@ function hedges(p:Batch, clear:PlantingClearance) {
   }
   for (const [x, z, a, b] of [
     [-46, -33, -46, 26], [-38, -60, -27, -60], [4, -60, 31, -60], [-36, 44, -27, 44], [46, 31, 46, 57],
-    [-82, 128, -35, 128], [6, 129, 56, 129], [-80, 166, -72, 166], [-41, 166, -32, 166],
-    [152, -27, 298, -27], [152, 21, 298, 21],
+    [-82, 129, -54, 129], [27, 129, 56, 129], [-80, 166, -72, 166], [-41, 166, -32, 166],
+    [188, -27, 298, -27], [188, 21, 298, 21],
     [166, 94, 207, 94], [228, 30, 272, 30], [298, 45, 298, 98],
     [230, 116, 282, 116], [-177, 167, -117, 167], [-100, 167, -75, 167],
-    [117, 167, 201, 167], [237, 167, 296, 167], [327.5, 118, 327.5, 250]
+    [117, 167, 125.5, 167], [134.5, 167, 201, 167], [237, 167, 296, 167], [327.5, 118, 327.5, 250]
   ]) hedge(x, z, a, b)
-  for (const s of sides) for (const from of [-316, -274, -230, -157, -114, -71, 26, 76, 120, 196, 278, 315]) {
+  for (const s of sides) for (const from of [-316, -274, -230, -157, -114, -82, 26, 76, 120, 196, 278, 315]) {
     const to = from + 22
     hedge(riverX(from) + s * 22, from, riverX(to) + s * 22, to)
   }
@@ -1333,7 +1391,7 @@ function groves(p:Batch, clear:PlantingClearance, occupied:{ x:number, z:number 
   const zones:Rect[] = [
     [-450, -332, 68, 307], [-350, -305, -263, 245], [-298, -210, -332, -252],
     [-174, -111, -300, -145], [-93, 65, -201, -155],
-    [-96, -50, -37, 27], [-89, 64, 129, 169], [150, 296, -158, -32], // Restored NE sunny lawn!
+    [-96, -50, -37, 27], [-89, 64, 129, 169], [222, 302, -168, -132], [282, 304, -132, -34], // NE sunny lawn framed on N & E edges!
     [223, 304, 116, 165], [140, 220, 116, 165],
     [251, 399, -332, -248], [329, 445, -142, -133], [386, 448, 22, 82],
     [117, 301, 185, 249], [120, 300, 267, 334], [-178, 28, 265, 334],
@@ -1439,20 +1497,23 @@ export function landscape() {
     if (!clear(x, z, isLamp ? .2 : size * .6)) return
     occupied.push({ x, z })
     if (isLamp) return lamp(p, lights, x, z)
-    const colors = Math.abs(z - bottom) < 12 || (x > 134 && Math.abs(z + 6) < 28) ? ginkgo : evergreen
+    const colors = Math.abs(z - bottom) < 12 || (x > 180 && Math.abs(z + 6) < 28) ? ginkgo : evergreen
     plant(p, x, z, 6.8 + Math.sin(index * 1.7) * .8, size, colors, index * 2.4)
   }
   for (const s of sides) {
     for (let i = 0; i < 48; i++) {
       const x = left + 8 + i * 10.2
       for (const z of [bottom + s * 10.5, top + s * 10.5]) avenueTree(x, z, i % 5 === 2)
-      if (x > 148 && x < 304) avenueTree(x, -3 + s * 22.5, i % 5 === 2)
+      if (x > 186 && x < 304) avenueTree(x, -3 + s * 22.5, i % 5 === 2)
     }
     for (let i = 0; i < 32; i++) {
       for (const x of [left + s * 10.5, right + s * 10.5]) avenueTree(x, -163 + i * 10.5, i % 5 === 1)
     }
     for (let i = 0; i < 8; i++) avenueTree(-104 + s * 11.5, 76 + i * 9)
   }
+  // Tidy single-row tree allee framing the west edge of the NE sunny lawn & east bank promenade (v1_t275 / v2_t080).
+  for (const z of [-50, -42.5, -35, -27.5]) avenueTree(187.5, z)
+  for (let z = -164; z <= -64; z += 11) avenueTree(riverX(z) + 35.8, z)
   hedges(p, clear)
   groves(p, clear, occupied)
   p.group.add(finishBatch(lights, '灯带', new T.MeshBasicMaterial()))

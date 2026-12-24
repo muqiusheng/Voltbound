@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Batch, stone, white, glass, dark, east } from './geometry.ts'
-import { type Building, supports, towers } from './layout.ts'
+import { type Building, supports, courtyardPiers, towers } from './layout.ts'
 import { wings } from './footprints.ts'
 
 type Wing = ReturnType<typeof wings>[number]
@@ -509,32 +509,65 @@ export function blockModel(b:Building) {
 }
 
 export function arcade() {
+  // Authentic 4-part A2-A3 connection (verified on v1 t=10.4s, v2 t=21.2s, sup6, u_35, amap_4):
+  //   1. North 2F OPEN-AIR glass-balustrade skybridge locked into A2/A3 north wings (z=76.7, d=5.4, NO roof!)
+  //   2. Symmetric 1F N-S courtyard colonnades flanking A2 east & A3 west mouths (center sky stays open!)
+  //   3. South inner 2F ENCLOSED glass skybridge locked between the two 5F corner towers (z=118.5, d=8.0)
+  //   4. Wide 72m 1F warm-sand-grey covered arcade ('公共教学楼', z=127.5, d=10.0) with rooftop glass balustrade!
   const m=new Batch(),slabs=new Batch()
-  const sand='#9C8D7C'
-  for(const {x,z} of supports) {
-    m.box(x,2.35,z,1.15,4.7,1.15,sand)
-    if(z===122) m.box(x,4.49,128,1.15,.42,16,sand)
+  const sand='#9C8D7C', concrete='#B8B6B0', frame='#353B42'
+
+  // 1. North 2F open-air pedestrian skybridge (z=76.7, x=-28.6..+1.6, slab y=4.0..4.8, glass rails y=4.8..6.0)
+  slabs.box(-13.5,4.4,76.7,30.2,.8,5.4,concrete)
+  for(const s of towers) {
+    const rz=76.7+s*2.62
+    m.box(-13.5,5.4,rz,29.8,1.15,.08,'#7D9AA6')
+    m.box(-13.5,6.0,rz,30.0,.08,.12,frame)
+    for(let x=-27.5;x<=.5;x+=2.0) m.box(x,5.4,rz,.07,1.2,.11,frame)
   }
-  slabs.box(-13.5,5.3,128,34,1.2,16,sand)
+
+  // 2. Symmetric 1F N-S courtyard colonnades tying A2/A3 north & south wings cleanly (z=83.45..110.95)
+  slabs.box(-30.9,4.65,97.2,5.0,.7,27.5,concrete)
+  slabs.box(3.9,4.65,97.2,5.0,.7,27.5,concrete)
+  for(const {x,z} of courtyardPiers) m.box(x,2.15,z,.7,4.3,.7,concrete)
+
+  // 3. South inner 2F enclosed glass skybridge locked into A2/A3 5F corner towers (z=118.5, x=-28.6..+1.6)
+  slabs.box(-13.5,5.0,118.5,30.2,.4,8.0,concrete)
+  m.box(-13.5,6.55,118.5,30.2,2.7,7.7,glass)
+  slabs.box(-13.5,8.2,118.5,30.2,.6,8.2,'#50555B')
+  for(let x=-28;x<=1;x+=1.8) m.box(x,6.55,118.5,.14,2.7,7.96,frame)
+  for(const s of towers) {
+    m.box(-13.5,6.9,118.5+s*3.92,30.2,.1,.14,frame)
+    m.box(-13.5,5.3,118.5+s*3.92,30.2,.12,.14,frame)
+  }
+
+  // 4. Wide 72m 1F warm-sand-grey covered arcade ('公共教学楼', x=-49.5..+22.5, z=122.5..132.5)
+  for(const {x,z} of supports) {
+    m.box(x,2.15,z,1.15,4.3,1.15,sand)
+    if(z===123.6) m.box(x,4.1,127.5,1.15,.4,9.8,sand)
+  }
+  slabs.box(-13.5,4.85,127.5,72.0,1.1,10.0,sand)
+  // Rooftop glass balustrade along the south rim of the 1F arcade (u_35!)
+  m.box(-13.5,5.95,132.42,71.6,1.05,.08,'#7D9AA6')
+  m.box(-13.5,6.5,132.42,71.8,.08,.12,frame)
+  for(let x=-48.5;x<=21.5;x+=2.5) m.box(x,5.95,132.42,.07,1.1,.11,frame)
+
+  // Warm linear ceiling lights along the central portal & under the south 2F skybridge
   const lights=new Batch()
   function litBeam(z:number,underside:number) {
-    m.box(-13.5,underside-.02,z,23.85,.04,.5,'#B5A594')
-    for(const x of [-21,-13.5,-6]) lights.box(x,underside-.05,z,5.4,.02,.16,'#FFE1AC')
+    m.box(-13.5,underside-.02,z,21.0,.04,.46,'#B5A594')
+    for(const x of [-20,-13.5,-7]) lights.box(x,underside-.05,z,5.0,.02,.15,'#FFE1AC')
   }
-  for(const z of [122,126,130,134]) litBeam(z,4.7)
-  for(const z of [101,105,109]) litBeam(z,4.6)
+  for(const z of [116,119,122]) litBeam(z,4.8)
+  for(const z of [124.5,127.5,130.5]) litBeam(z,4.3)
   const strips=lights.finish('南连廊灯带',false)
   const warm=new T.MeshBasicMaterial()
   for(const mesh of strips.children) if(mesh instanceof T.InstancedMesh) mesh.material=warm
   m.group.add(strips)
-  m.sign('公共教学楼',-13.5,5.3,136.03,10,1.18,0,sand,'#CBB382')
-  m.sign('二号教学楼',-26,2.35,134.61,.88,3.82,0,'#33363A','#FFFFFF')
-  for(const z of [82,105]) {
-    m.box(-13.5,6.4,z,29.8,2.8,11.65,glass)
-    for(const y of [4.8,8]) slabs.box(-13.5,y,z,29.8,.4,12,stone)
-    for(let x=-28;x<=1;x+=1.8) m.box(x,6.4,z,.16,2.8,11.92,white)
-    for(const s of towers) m.box(-13.5,6.95,z+s*5.87,29.8,.1,.1,dark)
-  }
+
+  m.sign('公共教学楼',-13.5,4.88,132.53,10.5,1.15,0,sand,'#CBB382')
+  m.sign('二号教学楼',-24,2.25,132.02,.88,3.6,0,'#33363A','#FFFFFF')
+
   const roof=slabs.finish('连廊顶板')
   roof.children.forEach(mesh=>mesh.receiveShadow=false)
   m.group.add(roof)

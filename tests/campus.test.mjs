@@ -117,13 +117,14 @@ test('34 current entries and safe start, 1.35 m/s north', () => {
   assert.equal(p.y, 0)
 })
 
-test('Phase 3 structural calibrations: dry A0 bay, aligned gates, sports layout, closed B1/B2/B5, slender Dorm 10', () => {
-  assert.ok(bay.west >= 52 && bay.east <= 124)
+test('Phase 3 structural calibrations: dry A0 bay, aligned gates, sports layout, closed B1/B2/B5, slender Dorm 10, straightened canal & A2-A3 bridges', () => {
+  assert.ok(bay.west >= 58 && bay.east <= 180)
   const g3 = buildings.find(b => b.id === 'G3')
   const g2 = buildings.find(b => b.id === 'G2')
   const dome = buildings.find(b => b.id === 'AIR_DOME')
   const b6 = buildings.find(b => b.id === 'B6')
   const dorm10 = buildings.find(b => b.id === 'P3_DORM_NORTH')
+  const a3 = buildings.find(b => b.id === 'A3')
   assert.equal(g3.x, -193.5)
   assert.equal(g3.z, 340.5)
   assert.equal(g2.x, 314)
@@ -143,12 +144,21 @@ test('Phase 3 structural calibrations: dry A0 bay, aligned gates, sports layout,
   // B6 is a slender E-W slab; Dorm 10 lies completely east of central north axis (-13.5)
   assert.equal(b6.d, 18)
   assert.ok(dorm10.x - dorm10.w / 2 > 0)
-  // BR_S centered at x=69, dry road west of 50 is y=0
+  // BR_S centered on straightened riverX(176.9)=83.8; dry road west of 68 is y=0
   const brs = bridges.find(b => b.id === 'BR_S')
-  assert.equal(brs.west, 50)
-  assert.equal(brs.east, 88)
-  assert.equal(floorAt(30, 176.9), 0)
-  assert.ok(floorAt(69, 176.9) > 0.4 && floorAt(69, 176.9) <= 0.6)
+  assert.equal(brs.west, 68)
+  assert.equal(brs.east, 99.6)
+  assert.equal(floorAt(48, 176.9), 0)
+  assert.ok(floorAt(83.8, 176.9) > 0.4 && floorAt(83.8, 176.9) <= 0.6)
+  // BR_ARCH west abutment sits >=25m clear of A3 east wall (matching real riverside park spacing)
+  const arch = bridges.find(b => b.id === 'BR_ARCH')
+  assert.ok(arch.west - (a3.x + a3.w / 2) >= 25, 'BR_ARCH must sit >=25m east of A3 east wall')
+  // A2-A3 central courtyard sky at z=105 is OPEN (no floating mid-court skybridge); north (z=76.7) & south inner (z=118.5) bridges exist overhead
+  assert.equal(blocked(-13.5, 105, 6), false, 'A2-A3 central courtyard at z=105 must be open sky')
+  assert.equal(blocked(-13.5, 76.7, 0), false, 'A2-A3 north skybridge clears ground')
+  assert.ok(blocked(-13.5, 76.7, 4.8), 'A2-A3 north 2F open-air bridge present overhead')
+  assert.equal(blocked(-13.5, 118.5, 0), false, 'A2-A3 south inner skybridge clears ground')
+  assert.ok(blocked(-13.5, 118.5, 6.2), 'A2-A3 south inner 2F enclosed bridge present overhead')
 })
 
 test('walk and run the surveyed route through the covered arcade to the level A2 entrance', () => {
@@ -198,36 +208,36 @@ test('slide along A2 south wing, round its corner, jump and land, stop at campus
 test('river, bays and railings stop the player; the four original decks cross', () => {
   const p = new Player()
   p.teleport(34,0,50)
-  p.step({right:1,run:true},30)
-  assert.ok(p.x<75)
+  p.step({right:1,run:true},35)
+  assert.ok(p.x<115)
   p.teleport(115,0,20)
   p.step({forward:1,run:true},8)
   assert.ok(p.z>12)
-  for (const [z,west,east] of [[-178.2,104,156],[-48.6,68,128],[108,68,109],[176.9,40,92]]) {
+  for (const [z,west,east] of [[-178.2,165,212],[-48.6,128,174],[90,92,127],[176.9,62,104]]) {
     p.teleport(west,0,z)
     p.step({right:1,run:true},(east-west)/3.2)
     assert.ok(Math.abs(p.x-east)<.01 && p.y<.15, String(z))
   }
-  p.teleport(85,0,108)
-  assert.ok(p.y>1)
+  p.teleport(109.5,0,90)
+  assert.ok(p.y>1.5)
   p.step({forward:1,run:true},5)
-  assert.ok(p.z>103)
+  assert.ok(p.z>86)
 })
 
 test('BR_OVERPASS lets the player cross on the lower deck and keeps them inside the rails', () => {
   const p = new Player()
-  p.teleport(38,0,260)
-  p.step({right:1,run:true},32/3.2)
-  assert.ok(Math.abs(p.x-70)<.01 && p.grounded)
+  p.teleport(34,0,260)
+  p.step({right:1,run:true},26/3.2)
+  assert.ok(Math.abs(p.x-60)<.01 && p.grounded)
   assert.equal(p.y,.45)
-  p.step({right:1,run:true},40/3.2)
-  assert.ok(Math.abs(p.x-110)<.01 && p.grounded && p.y===0)
-  assert.equal(floorAt(70,248),0)
-  assert.ok(blocked(70,248,0))
+  p.step({right:1,run:true},32/3.2)
+  assert.ok(Math.abs(p.x-92)<.01 && p.grounded && p.y===0)
+  assert.equal(floorAt(60,248),0)
+  assert.ok(blocked(60,248,0))
   assert.ok(blocked(54,262.5,.45))
   assert.equal(blocked(54,260,.45),false)
   for(const sign of [-1,1]) {
-    p.teleport(70,0,260)
+    p.teleport(60,0,260)
     p.step({forward:sign,run:true},2)
     assert.ok(Math.abs(p.z-260)>3 && Math.abs(p.z-260)<3.5)
   }
